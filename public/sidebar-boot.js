@@ -60,41 +60,167 @@
   function initSidebarChrome() {
     renderSidebarChrome();
     renderNav();
+    renderBreadcrumb();
     markAccountEntry();
     var collapsed = readCollapsed();
     injectCollapseButton();
     applySidebarState(collapsed, false);
   }
 
+  // Sidebar sections: one collapsible group per registry `group`, in
+  // first-seen order. The header carries the section icon and a chevron;
+  // items sit indented under a left connector line. Fold state is
+  // remembered per group; the group holding the current page always
+  // renders open so the active capsule is never hidden.
+  var NAV_GROUP_ICONS = {
+    messages: "icon-message-square",
+    push: "icon-bell",
+    extend: "icon-puzzle",
+  };
+  var NAV_GROUPS_KEY = "smsinbox-nav-groups";
+
+  function readFoldedGroups() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(NAV_GROUPS_KEY) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
   function renderNav() {
     var nav = document.querySelector(".sidebar-nav");
     if (!nav) return;
     var active = canonicalPath(location.pathname);
+    var folded = readFoldedGroups();
     nav.replaceChildren();
+    var groups = [];
+    var byGroup = {};
     for (var index = 0; index < NAV_ITEMS.length; index += 1) {
       var item = NAV_ITEMS[index];
-      var link = document.createElement("a");
-      link.href = item.href;
-      link.setAttribute("data-nav-key", item.key);
-      // Nav modules derive the label from their key.
-      var labelKey = "nav." + item.key;
-      link.title = bootT(labelKey);
-      link.setAttribute("data-i18n-attr", "title:" + labelKey);
-      if (item.href === active) {
-        link.classList.add("active");
-        link.setAttribute("aria-current", "page");
+      var groupKey = item.group || "messages";
+      if (!byGroup[groupKey]) {
+        byGroup[groupKey] = [];
+        groups.push(groupKey);
       }
-      link.innerHTML =
-        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#' +
-        item.icon +
-        '"/></svg><span class="nav-label" data-i18n="' +
-        labelKey +
-        '">' +
-        bootT(labelKey) +
-        "</span>";
-      nav.append(link);
+      byGroup[groupKey].push(item);
     }
+    groups.forEach(function (groupKey) {
+      var items = byGroup[groupKey];
+      var section = document.createElement("div");
+      section.className = "nav-group";
+      section.setAttribute("data-nav-group", groupKey);
+      var hasActive = items.some(function (entry) { return canonicalPath(entry.href) === active; });
+      var open = hasActive || !folded[groupKey];
+      section.classList.toggle("is-folded", !open);
+      var header = document.createElement("button");
+      header.type = "button";
+      header.className = "nav-group-header";
+      header.setAttribute("aria-expanded", open ? "true" : "false");
+      var groupLabelKey = "nav.group." + groupKey;
+      header.innerHTML =
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#' +
+        (NAV_GROUP_ICONS[groupKey] || "icon-inbox") +
+        '"/></svg><span class="nav-label" data-i18n="' +
+        groupLabelKey +
+        '">' +
+        bootT(groupLabelKey) +
+        '</span><svg class="icon nav-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#icon-chevron-down"/></svg>';
+      header.addEventListener("click", function () {
+        var nowOpen = section.classList.toggle("is-folded") === false;
+        header.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        var state = readFoldedGroups();
+        if (nowOpen) delete state[groupKey];
+        else state[groupKey] = true;
+        try {
+          localStorage.setItem(NAV_GROUPS_KEY, JSON.stringify(state));
+        } catch (error) {
+          // Fold state is a nicety; private mode must not break the nav.
+        }
+      });
+      section.append(header);
+      var list = document.createElement("div");
+      list.className = "nav-group-items";
+      items.forEach(function (entry) {
+        var link = document.createElement("a");
+        link.href = entry.href;
+        link.setAttribute("data-nav-key", entry.key);
+        var labelKey = "nav." + entry.key;
+        link.title = bootT(labelKey);
+        link.setAttribute("data-i18n-attr", "title:" + labelKey);
+        if (canonicalPath(entry.href) === active) {
+          link.classList.add("active");
+          link.setAttribute("aria-current", "page");
+        }
+        link.innerHTML =
+          '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#' +
+          entry.icon +
+          '"/></svg><span class="nav-label" data-i18n="' +
+          labelKey +
+          '">' +
+          bootT(labelKey) +
+          "</span>";
+        list.append(link);
+      });
+      section.append(list);
+      nav.append(section);
+    });
   }
+
+  // Breadcrumb over the page title: group (gray) > current page. Rendered
+  // from the same registry the nav uses; shell.js re-runs this after every
+  // in-app navigation because the whole .main is swapped. Pages outside
+  // the nav groups (system management) get no breadcrumb.
+  function renderBreadcrumb(path) {
+    var topbar = document.querySelector(".topbar");
+    var title = topbar && topbar.querySelector(".topbar-title");
+    if (!topbar || !title) {
+      // The boot script runs inside the sidebar, before .main is parsed;
+      // retry once the document is complete.
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+          renderBreadcrumb(path);
+        }, { once: true });
+      }
+      return;
+    }
+    var current = canonicalPath(path || location.pathname);
+    var item = null;
+    for (var index = 0; index < NAV_ITEMS.length; index += 1) {
+      if (canonicalPath(NAV_ITEMS[index].href) === current) item = NAV_ITEMS[index];
+    }
+    var heading = title.closest(".topbar-heading");
+    if (!heading) {
+      heading = document.createElement("div");
+      heading.className = "topbar-heading";
+      title.replaceWith(heading);
+      heading.append(title);
+    }
+    var existing = heading.querySelector(".breadcrumb");
+    if (!item || !item.group) {
+      if (existing) existing.remove();
+      return;
+    }
+    var crumb = existing || document.createElement("nav");
+    crumb.className = "breadcrumb";
+    crumb.setAttribute("aria-label", "breadcrumb");
+    var groupLabelKey = "nav.group." + item.group;
+    var labelKey = "nav." + item.key;
+    crumb.innerHTML =
+      '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#' +
+      (NAV_GROUP_ICONS[item.group] || "icon-inbox") +
+      '"/></svg><span class="breadcrumb-parent" data-i18n="' +
+      groupLabelKey +
+      '">' +
+      bootT(groupLabelKey) +
+      '</span><span class="breadcrumb-sep" aria-hidden="true">›</span><span class="breadcrumb-current" data-i18n="' +
+      labelKey +
+      '">' +
+      bootT(labelKey) +
+      "</span>";
+    if (!existing) heading.prepend(crumb);
+  }
+  window.SMSINBOX_renderBreadcrumb = renderBreadcrumb;
 
   // The account button is the system-management entry now that the module
   // no longer renders in the nav; give it the same current-page marking the
@@ -344,6 +470,9 @@
   // applyI18n rewrites data-i18n nodes after the module loads.
   var BOOT_ZH = {
     "nav.main": "主导航",
+    "nav.group.messages": "短信",
+    "nav.group.push": "推送",
+    "nav.group.extend": "扩展",
     "nav.deviceList": "设备",
     "nav.inbox": "收件箱",
     "nav.devices": "设备列表",
@@ -368,6 +497,9 @@
   };
   var BOOT_EN = {
     "nav.main": "Main",
+    "nav.group.messages": "Messages",
+    "nav.group.push": "Push",
+    "nav.group.extend": "Extend",
     "nav.deviceList": "Devices",
     "nav.inbox": "Inbox",
     "nav.devices": "Devices",

@@ -267,6 +267,15 @@ function markActiveNav(path) {
   }
   // System management is not a nav entry; its entry point is the sidebar
   // account button, which carries the current-page state instead.
+  // The swapped-in .main carries no breadcrumb; rebuild it from the
+  // registry, and unfold the sidebar group holding the current page.
+  globalThis.SMSINBOX_renderBreadcrumb?.(path);
+  for (const section of document.querySelectorAll(".nav-group")) {
+    if (section.querySelector("a.active")) {
+      section.classList.remove("is-folded");
+      section.querySelector(".nav-group-header")?.setAttribute("aria-expanded", "true");
+    }
+  }
   const account = document.querySelector(".account-btn");
   if (account) {
     const on = path === "/users";

@@ -24,6 +24,9 @@ const ZH = {
   "common.copiedCode": "验证码 {code} 已复制",
 
   "nav.main": "主导航",
+  "nav.group.messages": "短信",
+  "nav.group.push": "推送",
+  "nav.group.extend": "扩展",
   "nav.deviceList": "设备",
   "nav.inbox": "收件箱",
   "nav.devices": "设备列表",
@@ -1153,6 +1156,9 @@ const EN = {
   "common.copiedCode": "Code {code} copied",
 
   "nav.main": "Main",
+  "nav.group.messages": "Messages",
+  "nav.group.push": "Push",
+  "nav.group.extend": "Extend",
   "nav.deviceList": "Devices",
   "nav.inbox": "Inbox",
   "nav.devices": "Devices",

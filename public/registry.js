@@ -12,16 +12,19 @@
 //   script     view module the shell lazy-loads for href
 //   permission who may open the module; every module currently needs the
 //              signed-in admin session ("admin")
+//   group      sidebar section the module sits under (messages / push /
+//              extend); sidebar-boot renders one collapsible section per
+//              group in first-seen order and the breadcrumb reuses it
 //   nav        whether the module appears in the sidebar nav; defaults to
 //              shown when absent. "nav: false" keeps the module routable
 //              (the shell still maps its href) but out of the nav — the
 //              users module is reached through the sidebar account button
 //              instead, so it must not also render as a nav entry.
 window.SMSINBOX_MODULES = Object.freeze([
-  Object.freeze({ key: "inbox", title: "收件箱", href: "/", icon: "icon-inbox", script: "/inbox.js", permission: "admin" }),
-  Object.freeze({ key: "devices", title: "设备列表", href: "/devices.html", icon: "icon-smartphone", script: "/devices.js", permission: "admin" }),
-  Object.freeze({ key: "notify", title: "推送渠道", href: "/notify.html", icon: "icon-bell", script: "/notify.js", permission: "admin" }),
-  Object.freeze({ key: "plugins", title: "插件", href: "/plugins.html", icon: "icon-puzzle", script: "/plugins.js", permission: "admin" }),
-  Object.freeze({ key: "api-mcp", title: "API 与 MCP", href: "/api-mcp.html", icon: "icon-terminal", script: "/api-mcp.js", permission: "admin" }),
+  Object.freeze({ key: "inbox", title: "收件箱", href: "/", icon: "icon-inbox", group: "messages", script: "/inbox.js", permission: "admin" }),
+  Object.freeze({ key: "devices", title: "设备列表", href: "/devices.html", icon: "icon-smartphone", group: "messages", script: "/devices.js", permission: "admin" }),
+  Object.freeze({ key: "notify", title: "推送渠道", href: "/notify.html", icon: "icon-bell", group: "push", script: "/notify.js", permission: "admin" }),
+  Object.freeze({ key: "plugins", title: "插件", href: "/plugins.html", icon: "icon-puzzle", group: "extend", script: "/plugins.js", permission: "admin" }),
+  Object.freeze({ key: "api-mcp", title: "API 与 MCP", href: "/api-mcp.html", icon: "icon-terminal", group: "extend", script: "/api-mcp.js", permission: "admin" }),
   Object.freeze({ key: "users", title: "系统管理", href: "/users.html", icon: "icon-settings", script: "/users.js", permission: "admin", nav: false }),
 ]);

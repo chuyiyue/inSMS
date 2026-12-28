@@ -1252,7 +1252,7 @@
   margin: 0 0 16px;
   background: var(--bg-sunken);
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   /* Narrow screens: labels stay on one horizontal line and the strip
      scrolls sideways instead of squeezing tabs into vertical text. */
   max-width: 100%;
@@ -1266,7 +1266,7 @@
   white-space: nowrap;
   min-height: 36px;
   padding: 0 16px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-pill);
   font-weight: 600;
 }
 
