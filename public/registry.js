@@ -12,9 +12,8 @@
 //   script     view module the shell lazy-loads for href
 //   permission who may open the module; every module currently needs the
 //              signed-in admin session ("admin")
-//   group      sidebar section the module sits under (messages / push /
-//              extend); sidebar-boot renders one collapsible section per
-//              group in first-seen order and the breadcrumb reuses it
+//   group      breadcrumb section the module sits under (messages / push /
+//              extend); the sidebar nav itself is a flat list
 //   nav        whether the module appears in the sidebar nav; defaults to
 //              shown when absent. "nav: false" keeps the module routable
 //              (the shell still maps its href) but out of the nav — the
