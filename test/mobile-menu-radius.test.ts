@@ -19,8 +19,10 @@ describe("mobile floating-panel radius", () => {
   const base = readFileSync(join(process.cwd(), "public", "css", "base.css"), "utf8");
 
   it("keeps the radius tokens that floating panels rely on", () => {
-    expect(tokens).toMatch(/--r-md:\s*10px;/);
-    expect(tokens).toMatch(/--r-lg:\s*12px;/);
+    // FinTrack scale (0.2.62): controls 12px, panels 16px, cards 18px.
+    expect(tokens).toMatch(/--r-md:\s*12px;/);
+    expect(tokens).toMatch(/--r-lg:\s*16px;/);
+    expect(tokens).toMatch(/--r-xl:\s*18px;/);
   });
 
   it("keeps the shared .menu base rule rounded", () => {
