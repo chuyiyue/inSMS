@@ -510,9 +510,9 @@ function saOrderRecord(order) {
     const cancel = button("sa.orders.cancel", "danger");
     onAction(cancel, async () => {
       const confirmed = await openModal({
-        title: t("sa.orders.cancel"),
+        title: t("sa.orders.cancelOrder"),
         text: t("sa.orders.cancelConfirm"),
-        confirmLabel: t("common.confirm"),
+        confirmLabel: t("sa.orders.cancelOrder"),
         danger: true,
       });
       if (!confirmed) return;
@@ -524,9 +524,9 @@ function saOrderRecord(order) {
     const complete = button("sa.orders.complete", "danger");
     onAction(complete, async () => {
       const confirmed = await openModal({
-        title: t("sa.orders.complete"),
+        title: t("sa.orders.completeOrder"),
         text: t("sa.orders.completeConfirm"),
-        confirmLabel: t("common.confirm"),
+        confirmLabel: t("sa.orders.completeOrder"),
       });
       if (!confirmed) return;
       const result = await post(`/api/plugins/${SA}/orders/${order.id}/complete`, {});

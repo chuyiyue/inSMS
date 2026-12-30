@@ -1135,8 +1135,8 @@ describe("site consistency", () => {
     expect(inbox).toContain('"/api/v1/messages/delete"');
     expect(inbox).toContain("requestDeleteMessages(ids)");
     expect(detail).toContain("requestDeleteMessages([message.id])");
-    expectCopy(inbox, "inbox.deleteManyConfirm", "删除后不可恢复");
-    expectCopy(detail, "inbox.deleteOneConfirm", "删除后不可恢复");
+    expectCopy(inbox, "inbox.deleteManyConfirm", "无法恢复");
+    expectCopy(detail, "inbox.deleteOneConfirm", "无法恢复");
 
     // Detail cards carry their own copy buttons; the old standalone
     // copy-full action is gone and a full-width danger delete sits in
