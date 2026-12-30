@@ -536,7 +536,7 @@ export async function runPush(device, action) {
   const confirmed = await openModal({
     title: titles[action] || t("devices.confirmAction"),
     text: message,
-    confirmLabel: t("common.confirm"),
+    confirmLabel: titles[action] || t("common.confirm"),
     danger: action === "revoke",
   });
   if (!confirmed) return;
