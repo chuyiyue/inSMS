@@ -682,7 +682,7 @@ function renderTokenList(tokens) {
     renameBtn.addEventListener("click", () => startTokenRename(token, titleArea));
     actions.append(renameBtn);
 
-    // Rotation replaces revocation (Roye): same row, fresh secret. It is
+    // Rotation replaces revocation: same row, fresh secret. It is
     // offered for every token — rotating a revoked one revives it.
     const rotateBtn = document.createElement("button");
     rotateBtn.className = "ghost";
