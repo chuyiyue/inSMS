@@ -790,7 +790,7 @@ function renderChannel(channel) {
   const title = document.createElement("span");
   title.className = "channel-title";
   // The owner's remark is the channel's display name and leads as the
-  // big title; the kind label rides under it as a pill badge (Roye).
+  // big title; the kind label rides under it as a pill badge.
   const nameNode = document.createElement("span");
   nameNode.className = "channel-name";
   nameNode.textContent = channel.note || kindName;
@@ -800,7 +800,7 @@ function renderChannel(channel) {
   title.append(nameNode, kindBadge);
   head.append(badge, title, enabledDot(channel.enabled));
 
-  // The card shows only who receives the pushes (Roye); keys, tokens
+  // The card shows only who receives the pushes; keys, tokens
   // and signing state stay in the editor. A channel with no recipient
   // line (NotifyX without a group) renders no row at all.
   const recipient = describe(channel);
@@ -810,7 +810,7 @@ function renderChannel(channel) {
     masked.textContent = recipient;
   }
 
-  // One 2x2 grid, one button family (Roye): edit/test first, then the
+  // One 2x2 grid, one button family: edit/test first, then the
   // enable/disable fill toggle and delete.
   const actions = document.createElement("div");
   actions.className = "channel-actions-grid";
@@ -927,7 +927,7 @@ async function removeChannel(channel) {
   }
 }
 
-// Card summaries are uniformly abbreviated on every kind (Roye): identity
+// Card summaries are uniformly abbreviated on every kind: identity
 // fields (chat id, email addresses) stay readable, but URLs shrink to
 // their host and keys to a masked tail — full values live in the editor.
 function hostOf(value) {
@@ -946,7 +946,7 @@ function maskTail(value) {
   return `****${raw.slice(-4)}`;
 }
 
-// Recipient only (Roye): the one line under a channel's name says who
+// Recipient only: the one line under a channel's name says who
 // receives its pushes — never a key, token, sender or transport detail.
 // An empty string means the card renders no recipient row at all.
 function describe(channel) {
