@@ -1120,7 +1120,7 @@ export async function rotateDevicePushForUser(
 function newPushToken(): string {
   // 32 lowercase hex characters (a hyphenless UUID, 128 bits of entropy):
   // no prefix and no base64url symbols — some devices/apps reject "_"/"-"
-  // in the ingest URL (Roye, 2026-11-04). Legacy psh_ tokens keep working
+  // in the ingest URL (2026-11-04). Legacy psh_ tokens keep working
   // until rotated; see PUSH_TOKEN_PATTERN in routes/sms.ts.
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
@@ -1935,7 +1935,7 @@ async function revokeApiTokenEndpoint(request: Request, env: Env, id: string): P
   return json({ ok: true });
 }
 
-// Rotation supersedes revocation in the UI (Roye, 2026-11-04): the token
+// Rotation supersedes revocation in the UI (2026-11-04): the token
 // row keeps its identity and permissions, only the secret is replaced.
 async function rotateApiTokenEndpoint(request: Request, env: Env, id: string): Promise<Response> {
   if (rejectsSensitiveWrite(request)) return json({ ok: false, error: "跨站请求被拒绝" }, 403);
