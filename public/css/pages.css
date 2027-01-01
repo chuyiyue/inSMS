@@ -863,7 +863,7 @@
   .time-inline { display: inline; margin-left: auto; white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
   .chip-slot { justify-self: start; margin-top: var(--space-1); }
   .device-facts { grid-template-columns: 1fr; }
-  /* Device cards keep the count + push ID row on phones too (Roye),
+  /* Device cards keep the count + push ID row on phones too,
      with the same 20% / 80% split; the detail drawer and doc examples
      keep the single column. */
   .device .device-facts { grid-template-columns: 30% minmax(0, 1fr); }
@@ -1041,7 +1041,7 @@
 .notify-toolbar .notify-page-tabs { margin-bottom: 0; }
 .notify-actions { display: flex; gap: 8px; margin-left: auto; }
 
-/* Phones (Roye): the toolbar stacks — tabs on their own full-width row,
+/* Phones: the toolbar stacks — tabs on their own full-width row,
    then each action becomes a full-width long button aligned with the
    tabs above it instead of a small pill floating at the right edge. */
 @media (max-width: 767px) {
@@ -1080,7 +1080,7 @@
 .device-pin.is-pinned:hover { background: var(--bg-sunken); color: var(--accent); }
 .device-pin.is-pinned svg { fill: currentColor; }
 
-/* Name and type stack vertically in the add-device form (Roye). */
+/* Name and type stack vertically in the add-device form. */
 .add-device-form { display: grid; gap: 10px; }
 .add-device-form input { width: 100%; min-width: 0; }
 .add-device-form button { justify-self: start; }
@@ -1409,7 +1409,7 @@ html[lang="en"] .device-detail-tabs .tab { padding: 0 10px; }
   gap: var(--space-3);
   align-items: stretch;
 }
-/* Two cards per row on wide screens (0.2.45, Roye's screenshot): the same
+/* Two cards per row on wide screens (0.2.45, maintainer's screenshot): the same
    2-up breakpoint as the other card grids on the site, and one column below
    it. Row-mates carry the same height because the cards stretch to the row,
    with the action row pushed to the bottom so both cards line up. */
