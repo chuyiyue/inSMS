@@ -26,6 +26,13 @@ const BRAND_SENDERS: Array<[string, string]> = [
   ["GoTyme Bank", "gotyme"],
   ["CreditKarma", "creditkarma"],
   ["CSCORE", "clearscore"],
+  ["#CUHKnotice", "cuhk"],
+  ["WorldFirst", "worldfirst"],
+  ["TradeRepubl", "traderepublic"],
+  ["Stripe", "stripe"],
+  ["OKX", "okx"],
+  ["NamirialTSP", "namirial"],
+  ["HSBC", "hsbc"],
 ];
 
 const NUMBER_SENDERS: Array<[string, string | null]> = [
@@ -44,6 +51,9 @@ const NUMBER_SENDERS: Array<[string, string | null]> = [
   ["+442922541823", null],
   ["+441280485044", null],
   ["urn:biz:example", null],
+  ["62884", null],
+  ["5500", null],
+  ["+2348033777334", null],
 ];
 
 describe("sender logo matching", () => {
@@ -67,6 +77,18 @@ describe("sender logo matching", () => {
     expect(senderLogoSlug("CSCORE")).toBe("clearscore");
     expect(senderLogoSlug("GoTyme-Bank")).toBe("gotyme");
     expect(senderLogoSlug("iFAST GB")).toBe("ifast");
+    expect(senderLogoSlug("#CUHKnotice")).toBe("cuhk");
+    expect(senderLogoSlug("cuhknotice")).toBe("cuhk");
+    expect(senderLogoSlug("CUHK")).toBe("cuhk");
+    expect(senderLogoSlug("TradeRepubl")).toBe("traderepublic");
+    expect(senderLogoSlug("traderepubl")).toBe("traderepublic");
+    expect(senderLogoSlug("NamirialTSP")).toBe("namirial");
+    expect(senderLogoSlug("namirialtsp")).toBe("namirial");
+    expect(senderLogoSlug("WorldFirst")).toBe("worldfirst");
+    expect(senderLogoSlug("Stripe")).toBe("stripe");
+    expect(senderLogoSlug("OKX")).toBe("okx");
+    expect(senderLogoSlug("okx")).toBe("okx");
+    expect(senderLogoSlug("HSBC")).toBe("hsbc");
     expect(senderLogoSlug("   ")).toBeNull();
     expect(senderLogoSlug("")).toBeNull();
     expect(senderLogoSlug(null)).toBeNull();
@@ -78,7 +100,7 @@ describe("sender logo matching", () => {
     const table = avatars.slice(tableStart, avatars.indexOf("];", tableStart));
     const slugs = [...table.matchAll(/\["([a-z0-9]+)", \[/g)].map((match) => match[1]);
     expect(new Set(slugs).size).toBe(slugs.length);
-    const pngSlugs = new Set(["gotyme", "ifast", "nala", "skrill", "voxi", "yonder"]);
+    const pngSlugs = new Set(["cuhk", "gotyme", "ifast", "nala", "skrill", "voxi", "yonder"]);
     for (const slug of slugs) {
       const ext = pngSlugs.has(slug) ? "png" : "svg";
       const path = `public/logos/${slug}.${ext}`;
@@ -119,7 +141,7 @@ describe("sender logo matching", () => {
 
 describe("unknown sender fallback", () => {
   it("routes unresolved numeric, gateway and urn senders to the generic SMS icon", () => {
-    for (const from of ["40209", "10655888", "49503", "1065547701", "106948812627331", "106941260074578", "10692670110234", "10655166", "urn:biz:example"]) {
+    for (const from of ["40209", "10655888", "49503", "1065547701", "106948812627331", "106941260074578", "10692670110234", "10655166", "urn:biz:example", "62884", "5500"]) {
       expect(isNumericSenderId(from), from).toBe(true);
       expect(senderLogoSlug(from), from).toBeNull();
     }
@@ -133,7 +155,9 @@ describe("unknown sender fallback", () => {
     expect(flagCountryForNumber("+886912345678")).toBe("tw");
     expect(flagCountryForNumber("+442922541951")).toBe("gb");
     expect(flagCountryForNumber("+441280485044")).toBe("gb");
+    expect(flagCountryForNumber("+2348033777334")).toBe("ng");
     expect(flagCountryForNumber("10655888")).toBeNull();
+    expect(existsSync("public/flags/ng.svg")).toBe(true);
   });
 
   it("derives initials and a stable tone for unknown alphanumeric senders", () => {
