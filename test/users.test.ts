@@ -142,7 +142,7 @@ describe("pickDesignatedUser", () => {
   it("returns the only row and refuses every other count", () => {
     expect(pickDesignatedUser([row("1", "alice")])?.id).toBe("1");
     expect(pickDesignatedUser([])).toBeNull();
-    expect(pickDesignatedUser([row("1", "alice"), row("2", "ChuYiyue")])).toBeNull();
+    expect(pickDesignatedUser([row("1", "alice"), row("2", "example")])).toBeNull();
   });
 });
 
