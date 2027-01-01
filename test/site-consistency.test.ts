@@ -298,6 +298,38 @@ describe("site consistency", () => {
     expect(components).toContain(".segment:hover { background: var(--surface-hover); color: var(--text); }");
   });
 
+  it("squares segmented tracks to the input radius and keeps loose tab pills", () => {
+    // Inbox 全部 / 今天 / 近 7 天, the notify email-mode strip, and the
+    // Google Voice prefix strip all share .segmented. The page-top and
+    // device-detail strips are the same capsule bar under .api-tabs /
+    // .device-detail-tabs. Both layers use --r-sm (inputs and selects),
+    // not a full pill. Loose .tab buttons stay pills.
+    const components = readFileSync("public/css/components.css", "utf8");
+    const pagesCss = readFileSync("public/css/pages.css", "utf8");
+    const segmented = components.match(/\.segmented \{[^}]*\}/)?.[0] ?? "";
+    const segment = components.match(/\.segment \{[^}]*\}/)?.[0] ?? "";
+    expect(segmented).toContain("border-radius: var(--r-sm)");
+    expect(segment).toContain("border-radius: var(--r-sm)");
+    expect(segmented).not.toContain("--r-pill");
+    expect(segment).not.toContain("--r-pill");
+
+    const strip = pagesCss.match(/\.api-tabs, \.device-detail-tabs \{[^}]*\}/)?.[0] ?? "";
+    const stripTab = pagesCss.match(/\.api-tabs \.tab, \.device-detail-tabs \.tab \{[^}]*\}/)?.[0] ?? "";
+    expect(strip).toContain("border-radius: var(--r-sm)");
+    expect(stripTab).toContain("border-radius: var(--r-sm)");
+    expect(strip).not.toContain("--r-pill");
+    expect(stripTab).not.toContain("--r-pill");
+
+    const tab = components.match(/\.tab \{[^}]*\}/)?.[0] ?? "";
+    expect(tab).toContain("border-radius: var(--r-pill)");
+
+    // The inbox range stays on the 40px row with the search box and selects,
+    // including after the form moves into the phone filter sheet.
+    expect(pagesCss).toMatch(/\.filters \.segmented \{[^}]*height:\s*40px/);
+    expect(pagesCss).toMatch(/\.filters \.segment \{[^}]*min-height:\s*0/);
+    expect(pagesCss).toContain(".filters .filter-range { grid-column: 1 / -1; }");
+  });
+
   it("keeps shared colors on tokens and failed loads out of the empty state", () => {
     const css = readFileSync("public/style.css", "utf8");
     // Status banner colors live in the theme tokens: light literals in the
