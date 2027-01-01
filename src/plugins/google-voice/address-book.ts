@@ -408,14 +408,31 @@ export async function editAddress(db: D1Database, input: EditAddressInput): Prom
   return updated;
 }
 
+interface DeletableAddress {
+  id: string;
+  device_id: string;
+  address: string;
+  enabled: number;
+  is_primary: number;
+}
+
 /**
  * Soft delete (v5 §2.2): one confirmation client-side, one batch here. The
- * address stops receiving, its reservation is kept forever, and history is
- * untouched. Restoring is an admin decision on the original row.
+ * address binding is revoked and reserved in gv_address_tombstones so it can
+ * never be recreated; messages and the virtual device stay. A primary address
+ * or one that is still enabled is refused — switch the primary or disable it
+ * first. Restoring is an admin decision on the original row.
  */
 export async function softDeleteAddress(db: D1Database, addressId: string, now: number): Promise<boolean> {
-  const existing = await findAddress(db, addressId);
+  const existing = await db
+    .prepare(
+      `SELECT id, device_id, address, enabled, is_primary
+       FROM gv_device_addresses WHERE id = ? AND revoked_at IS NULL`,
+    )
+    .bind(addressId)
+    .first<DeletableAddress>();
   if (!existing) return false;
+  assertDeletable(existing);
   await db.batch([
     db
       .prepare(
@@ -427,6 +444,19 @@ export async function softDeleteAddress(db: D1Database, addressId: string, now: 
       .bind(now, now, addressId),
   ]);
   return true;
+}
+
+/** Primary and still-enabled addresses stay bound until the admin changes that state. */
+function assertDeletable(existing: DeletableAddress): void {
+  const primary = Number(existing.is_primary) === 1;
+  const enabled = Number(existing.enabled) === 1;
+  if (!primary && !enabled) return;
+  const message = primary && enabled
+    ? "主地址仍在启用，请先切换主地址并禁用"
+    : primary
+      ? "这是主地址，请先切换主地址"
+      : "地址仍在启用，请先禁用";
+  throw new AddressConflictError(message, primary ? "ADDRESS_PRIMARY" : "ADDRESS_ENABLED");
 }
 
 export async function touchAddressReceived(db: D1Database, addressId: string, now: number): Promise<void> {
