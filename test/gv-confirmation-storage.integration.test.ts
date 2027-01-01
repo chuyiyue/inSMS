@@ -277,7 +277,7 @@ describe("Gmail forward confirmation with the link only in the HTML part", () =>
   });
 });
 
-// The 2026-12-10 production shape Roye reported: the confirmation mail carries
+// The 2026-12-10 production shape the maintainer reported: the confirmation mail carries
 // NO code, only the forwarding address and a /mail/vf-<token> link (the old
 // validator rejected it and the old \b(\d{6,9})\b match stored the domain
 // digits of smsinbox@1791147.xyz as a fake code 1791147).
@@ -350,13 +350,13 @@ describe("Gmail forward confirmation with the real vf- link format", () => {
   });
 });
 
-// 0.2.29 (Roye): the confirmation mail itself must be persisted with the
+// 0.2.29: the confirmation mail itself must be persisted with the
 // record — extracting code/link alone loses the mail, and once the link is
 // missed it is gone forever. The stored mail (plain-text body + HTML part)
 // rides in the same sealed/plain payload, the same 24 h TTL and the same
 // prune as the confirmation record, and never enters the SMS inbox.
 describe("Gmail forward confirmation stores the full mail (0.2.29)", () => {
-  // The real-format body Roye reported: no code, the forwarding address and
+  // The real-format body the maintainer reported: no code, the forwarding address and
   // the vf- link (here only in the HTML part, so the stored mail is the only
   // place the link survives if extraction regresses).
   const VF_PLAIN = "Gmail 转发确认\r\n\r\nsmsinbox@1791147.xyz 希望转发邮件到此地址。\r\n";
