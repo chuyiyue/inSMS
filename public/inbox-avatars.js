@@ -8,7 +8,7 @@ import { sidebarDeviceIcon } from "./device-panel.js";
 // and +1 stays us. Only these countries ship a flag file in /flags.
 const DIAL_CODE_COUNTRIES = [
   ["852", "hk"], ["886", "tw"], ["358", "fi"], ["353", "ie"], ["351", "pt"],
-  ["971", "ae"], ["972", "il"],
+  ["971", "ae"], ["972", "il"], ["234", "ng"],
   ["86", "cn"], ["44", "gb"], ["81", "jp"], ["82", "kr"], ["65", "sg"],
   ["61", "au"], ["49", "de"], ["33", "fr"], ["39", "it"], ["34", "es"],
   ["91", "in"], ["66", "th"], ["84", "vn"], ["62", "id"], ["60", "my"],
@@ -90,6 +90,12 @@ const SENDER_LOGOS = [
   ["gotyme", ["gotyme", "gotymebank"]],
   ["creditkarma", ["creditkarma"]],
   ["clearscore", ["clearscore", "cscore"]],
+  ["cuhk", ["cuhk", "cuhknotice"]],
+  ["worldfirst", ["worldfirst"]],
+  ["traderepublic", ["traderepublic", "traderepubl"]],
+  ["stripe", ["stripe"]],
+  ["okx", ["okx"]],
+  ["namirial", ["namirial", "namirialtsp"]],
 ];
 const SENDER_LOGO_MAP = new Map();
 for (const [slug, aliases] of SENDER_LOGOS) {
@@ -97,7 +103,7 @@ for (const [slug, aliases] of SENDER_LOGOS) {
 }
 
 // Brands whose official asset is a PNG icon rather than an SVG.
-const SENDER_LOGO_PNG = new Set(["gotyme", "ifast", "nala", "skrill", "voxi", "yonder"]);
+const SENDER_LOGO_PNG = new Set(["cuhk", "gotyme", "ifast", "nala", "skrill", "voxi", "yonder"]);
 
 export function senderLogoSlug(from) {
   const normalized = String(from ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");

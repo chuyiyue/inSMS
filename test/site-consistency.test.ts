@@ -1022,7 +1022,7 @@ describe("site consistency", () => {
     const tableStart = avatars.indexOf("DIAL_CODE_COUNTRIES");
     const table = avatars.slice(tableStart, avatars.indexOf("];", tableStart));
     const pairs = [...table.matchAll(/\["(\d+)", "([a-z]{2})"\]/g)];
-    expect(pairs.length).toBe(39);
+    expect(pairs.length).toBe(40);
     for (const [, code, iso] of pairs) {
       expect(existsSync(`public/flags/${iso}.svg`), `+${code} → public/flags/${iso}.svg`).toBe(true);
     }
@@ -1086,8 +1086,8 @@ describe("site consistency", () => {
     const tableStart = avatars.indexOf("SENDER_LOGOS");
     const table = avatars.slice(tableStart, avatars.indexOf("];", tableStart));
     const slugs = [...table.matchAll(/\["([a-z0-9]+)", \[/g)].map((match) => match[1]);
-    expect(slugs.length).toBe(53);
-    const pngSlugs = new Set(["gotyme", "ifast", "nala", "skrill", "voxi", "yonder"]);
+    expect(slugs.length).toBe(59);
+    const pngSlugs = new Set(["cuhk", "gotyme", "ifast", "nala", "skrill", "voxi", "yonder"]);
     for (const slug of slugs) {
       const ext = pngSlugs.has(slug) ? "png" : "svg";
       expect(existsSync(`public/logos/${slug}.${ext}`), `public/logos/${slug}.${ext}`).toBe(true);
