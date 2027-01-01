@@ -91,7 +91,7 @@ node scripts/preflight-plugins.mjs   # 需要可访问生产 D1 时才有效
 
 ### Google Voice
 
-专属随机/自定义邮箱、多域名、Catch-all、全局接收关键词规则、来源认证、无关邮件拒绝（v5：无向导、无挑战码、无主邮箱、无验证状态机）。全部运行于主 Worker 的 `email` handler，无独立 Worker/RPC/独立 D1。邮件通过统一 ingest 写入核心短信。
+专属随机/自定义邮箱、多域名、Catch-all、全局接收关键词规则、来源认证、无关邮件拒绝（v5：无向导、无挑战码、无主邮箱、无验证状态机）。全部运行于主 Worker 的 `email` handler，无独立 Worker/RPC/独立 D1。邮件通过统一 ingest 写入核心短信。迁移 `0033_drop_gv_draft_legacy.sql` 删掉已经没有读者的 `gv_accounts`（含 draft 状态机）以及 `gv_device_addresses.is_primary` 和部分唯一索引 `idx_gv_address_single_primary`。地址、域名、短信和其余表不动。删除地址只拒绝仍启用的地址（先禁用再删），没有主地址。
 
 - 路由按 **envelope recipient** 精确匹配地址，不使用可伪造的 To/Cc 头；地址保存即启用，外部路由只是指引不是门槛。
 - 来源认证读取 raw 中**第一个** `Authentication-Results`，要求 `authserv-id` 为 `mx.cloudflare.net` 且 `dmarc=pass` 命中可信转发域；Gmail 转发证明的是**转发者**，不是原始 Voice 发件人。证据不足默认拒收/隔离，只有管理员显式开启兼容策略才入库并标记未认证。

@@ -132,7 +132,7 @@ beforeEach(async () => {
   await db.prepare("DELETE FROM gv_delivery_keys").run();
   await db.prepare("DELETE FROM gv_address_tombstones").run();
   await db.prepare("DELETE FROM gv_diagnostic_daily").run();
-  await db.prepare("DELETE FROM gv_accounts").run();
+  await db.prepare("DROP TABLE IF EXISTS gv_accounts").run();
   await db.prepare("DELETE FROM gv_setup_checks").run();
   await db.prepare("DELETE FROM gv_verifications").run();
   await db.prepare("DELETE FROM gv_ingest_events").run();
@@ -329,7 +329,7 @@ describe("Google Voice email intake", () => {
       .bind(domainId, DOMAIN).run();
     const addressId = crypto.randomUUID();
     await db.prepare(
-      "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, is_primary, enabled, created_at, updated_at, revision, user_id) VALUES (?, '11111111-1111-4111-8111-111111111111', ?, ?, 0, ?, 1, 1, 1, (SELECT id FROM users LIMIT 1))",
+      "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, enabled, created_at, updated_at, revision, user_id) VALUES (?, '11111111-1111-4111-8111-111111111111', ?, ?, ?, 1, 1, 1, (SELECT id FROM users LIMIT 1))",
     ).bind(addressId, domainId, ADDRESS, enabled ? 1 : 0).run();
     seededIds.push(addressId);
     return { id: addressId };
@@ -636,7 +636,7 @@ describe("unified inbox source contract (04 unified inbox)", () => {
       "INSERT INTO gv_email_domains (id, domain, enabled, created_at, updated_at) VALUES (?, ?, 1, 1, 1)",
     ).bind(crypto.randomUUID(), DOMAIN).run();
     await db.prepare(
-      "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, is_primary, enabled, created_at, updated_at, revision, user_id) VALUES (?, '11111111-1111-4111-8111-111111111111', (SELECT id FROM gv_email_domains WHERE domain = ?), ?, 0, 1, 1, 1, 1, (SELECT id FROM users LIMIT 1))",
+      "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, enabled, created_at, updated_at, revision, user_id) VALUES (?, '11111111-1111-4111-8111-111111111111', (SELECT id FROM gv_email_domains WHERE domain = ?), ?, 1, 1, 1, 1, (SELECT id FROM users LIMIT 1))",
     ).bind(crypto.randomUUID(), DOMAIN, ADDRESS).run();
 
     const raw = [
@@ -1074,7 +1074,7 @@ describe("google-voice v5 intake rules (v5 §4–§6)", () => {
     await db.prepare("INSERT INTO gv_email_domains (id, domain, enabled, created_at, updated_at) VALUES (?, 'rules.example', 1, 1, 1)")
       .bind(crypto.randomUUID()).run();
     await db.prepare(
-      "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, is_primary, enabled, created_at, updated_at, revision, user_id) VALUES (?, '11111111-1111-4111-8111-111111111111', (SELECT id FROM gv_email_domains WHERE domain = 'rules.example'), ?, 0, 1, 1, 1, 1, (SELECT id FROM users LIMIT 1))",
+      "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, enabled, created_at, updated_at, revision, user_id) VALUES (?, '11111111-1111-4111-8111-111111111111', (SELECT id FROM gv_email_domains WHERE domain = 'rules.example'), ?, 1, 1, 1, 1, (SELECT id FROM users LIMIT 1))",
     ).bind(crypto.randomUUID(), ADDRESS).run();
   }
 
@@ -1411,7 +1411,20 @@ describe("google-voice v5 migration backfill (0029, data statements)", () => {
   async function seedLegacy(): Promise<void> {
     await db.prepare("DELETE FROM gv_device_addresses").run();
     await db.prepare("DELETE FROM gv_email_domains").run();
-    await db.prepare("DELETE FROM gv_accounts").run();
+    // 0033 drops gv_accounts. This test replays the 0029 data statements, so it
+    // rebuilds that legacy table as a fixture and drops it afterwards.
+    await db.prepare("DROP TABLE IF EXISTS gv_accounts").run();
+    await db.prepare(
+      `CREATE TABLE gv_accounts (
+        id TEXT PRIMARY KEY NOT NULL,
+        device_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        voice_number TEXT,
+        state TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )`,
+    ).run();
     await db.prepare("DELETE FROM gv_address_tombstones").run();
     await db.prepare("DELETE FROM gv_filter_settings").run();
     await db.prepare("DELETE FROM gv_keywords").run();
@@ -1428,7 +1441,7 @@ describe("google-voice v5 migration backfill (0029, data statements)", () => {
         "INSERT INTO gv_accounts (id, device_id, name, voice_number, state, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, 1, 1)",
       ).bind(deviceId, deviceId, name, state).run();
       await db.prepare(
-        "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, is_primary, enabled, created_at, updated_at, revision, user_id) VALUES (?, ?, 'dom-1', ?, 1, ?, 1, 1, 1, ?)",
+        "INSERT INTO gv_device_addresses (id, device_id, domain_id, address, enabled, created_at, updated_at, revision, user_id) VALUES (?, ?, 'dom-1', ?, ?, 1, 1, 1, ?)",
       ).bind(crypto.randomUUID(), deviceId, address, enabled, OWNER).run();
     }
   }
@@ -1480,6 +1493,7 @@ describe("google-voice v5 migration backfill (0029, data statements)", () => {
     expect(settingsAgain?.total).toBe(1);
     const keywordsAgain = await db.prepare("SELECT COUNT(*) AS total FROM gv_keywords").first<{ total: number }>();
     expect(keywordsAgain?.total).toBe(3);
+    await db.prepare("DROP TABLE IF EXISTS gv_accounts").run();
   });
 });
 
