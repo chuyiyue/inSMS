@@ -1,6 +1,6 @@
 # REPORT: GV 转发确认链接从 HTML 部分抓取 + 面板显著展示
 
-任务:Roye 2026-12-10 报 GV 转发确认邮件里 link 存成 null。根因已核实:`handleGmailConfirmation` 只扫 `body.text`(纯文本部分),而 Gmail 转发确认是链接验证,确认链接只在邮件的 text/html 部分(`<a href="https://mail.google.com/...">`),纯文本部分没有能过 `isGoogleConfirmationLink` 的链接。原始邮件不存档,15:08 那封的链接已无法找回,只能靠重发一封新的确认邮件验证修复。基底 `2b3c458`(0.2.26)。
+任务:用户 2026-12-10 报 GV 转发确认邮件里 link 存成 null。根因已核实:`handleGmailConfirmation` 只扫 `body.text`(纯文本部分),而 Gmail 转发确认是链接验证,确认链接只在邮件的 text/html 部分(`<a href="https://mail.google.com/...">`),纯文本部分没有能过 `isGoogleConfirmationLink` 的链接。原始邮件不存档,15:08 那封的链接已无法找回,只能靠重发一封新的确认邮件验证修复。基底 `2b3c458`(0.2.26)。
 
 ## 改了什么
 
