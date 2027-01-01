@@ -21,7 +21,7 @@
 ## §7 验收逐条结果
 
 1. **旧 webhook 渠道行为不变** — 通过。单元测试 `keeps url-only configs on the legacy POST JSON path` 断言 POST + application/json + `{"title","text"}` 请求体、`redirect: "manual"`，以及 `ok:false` / 3xx / 5xx 的失败语义与旧 `postJson` 一致；既有 outbox 集成测试全部通过。
-2. **CMCC 风格配置测试发送** — **未实测真实网关**（本线无任何真实令牌，按要求未做任何真实发送，代码/测试/PR 中也没有任何真实令牌）。用 mock fetch 的单元测试覆盖了该配置路径：`applies a configured success rule` 以 `POST https://gateway.example.com/push` + `Authorization: Bearer TEST_TOKEN` + 模板 `{"title":"{{title}}","body":"{{text}}"}` + `success_rule {json_path: "data.status", equals: "ws_written"}`，mock 返回 HTTP 200 `{"code":200,"data":{"status":"ws_written"}}` 时判定成功，请求体/请求头断言正确。真实网关由 Roye 上线后在页面上配自己的令牌点一次测试发送完成。
+2. **CMCC 风格配置测试发送** — **未实测真实网关**（本线无任何真实令牌，按要求未做任何真实发送，代码/测试/PR 中也没有任何真实令牌）。用 mock fetch 的单元测试覆盖了该配置路径：`applies a configured success rule` 以 `POST https://gateway.example.com/push` + `Authorization: Bearer TEST_TOKEN` + 模板 `{"title":"{{title}}","body":"{{text}}"}` + `success_rule {json_path: "data.status", equals: "ws_written"}`，mock 返回 HTTP 200 `{"code":200,"data":{"status":"ws_written"}}` 时判定成功，请求体/请求头断言正确。真实网关由用户上线后在页面上配自己的令牌点一次测试发送完成。
 3. **正文含 `"`、`\`、换行时 JSON 仍合法** — 通过。`keeps JSON bodies valid when the text contains quotes, backslashes and newlines` 对含引号/反斜杠/换行/制表符的正文做 `JSON.parse` 回读断言完全一致。
 4. **列表/详情不回显密钥；编辑留空不清密钥** — 通过。`masks secret header names in redactConfig…`、`mergeChannelConfig keeps masked or blank header values…`、`keeps a webhook secret header through an API PATCH…` 覆盖；URL 中的 token 参数沿用 `redactHookUrl` 打码。
 5. **推送日志和 Worker 日志不含令牌** — 通过。`never leaks header values or URL tokens in errors and logs` 断言结果、`console.error` 捕获的日志均不含 URL token 和请求头密钥；`push_logs.error` 走同一条 `scrub()` 路径（既有测试覆盖）。
@@ -29,7 +29,7 @@
 
 ## 未验证项（诚实说明）
 
-- 真实 CMCC 网关的测试发送（§7.2）—— 本线无真实令牌，未做真实发送，由 Roye 上线后自行验证。
+- 真实 CMCC 网关的测试发送（§7.2）—— 本线无真实令牌，未做真实发送，由用户上线后自行验证。
 - 真实浏览器走查（高级设置折叠区交互、变量 chips 插入、编辑回填）—— 本线未跑浏览器，代码路径已由单元测试覆盖配置与提交的数据形态。
 
 DONE-WEBHOOK
