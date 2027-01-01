@@ -38,7 +38,7 @@ export function pushConfirm(action, name) {
   return null;
 }
 
-// Device types are operating systems (Roye: classify by OS, labels all in
+// Device types are operating systems (classify by OS, labels all in
 // English), each with its own small icon in the sprite — plus Google
 // Voice for the GV plugin's virtual device. The stored platform value is
 // one of these keys; older values (phone / computer / router presets and
@@ -108,7 +108,7 @@ export function sidebarDeviceIcon(device) {
 
 // The sidebar device list is a plain capped list: the owner's pinned
 // devices when any exist, otherwise the first devices in list order.
-// There is no "view all" row under it (Roye): the pin area is the list.
+// There is no "view all" row under it: the pin area is the list.
 export const SIDEBAR_DEVICE_LIMIT = 5;
 
 export function selectSidebarDevices(devices, limit = SIDEBAR_DEVICE_LIMIT) {
