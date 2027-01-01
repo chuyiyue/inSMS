@@ -60,7 +60,6 @@
   function initSidebarChrome() {
     renderSidebarChrome();
     renderNav();
-    renderBreadcrumb();
     markAccountEntry();
     var collapsed = readCollapsed();
     injectCollapseButton();
@@ -68,13 +67,6 @@
   }
 
   // Flat sidebar nav: one link per registry module, in registry order.
-  // The registry `group` only feeds the breadcrumb below.
-  var NAV_GROUP_ICONS = {
-    messages: "icon-message-square",
-    push: "icon-bell",
-    extend: "icon-puzzle",
-  };
-
   function renderNav() {
     var nav = document.querySelector(".sidebar-nav");
     if (!nav) return;
@@ -103,61 +95,6 @@
       nav.append(link);
     }
   }
-
-  // Breadcrumb over the page title: group (gray) > current page. Rendered
-  // from the same registry the nav uses; shell.js re-runs this after every
-  // in-app navigation because the whole .main is swapped. Pages outside
-  // a group (system management) get no breadcrumb.
-  function renderBreadcrumb(path) {
-    var topbar = document.querySelector(".topbar");
-    var title = topbar && topbar.querySelector(".topbar-title");
-    if (!topbar || !title) {
-      // The boot script runs inside the sidebar, before .main is parsed;
-      // retry once the document is complete.
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () {
-          renderBreadcrumb(path);
-        }, { once: true });
-      }
-      return;
-    }
-    var current = canonicalPath(path || location.pathname);
-    var item = null;
-    for (var index = 0; index < NAV_ITEMS.length; index += 1) {
-      if (canonicalPath(NAV_ITEMS[index].href) === current) item = NAV_ITEMS[index];
-    }
-    var heading = title.closest(".topbar-heading");
-    if (!heading) {
-      heading = document.createElement("div");
-      heading.className = "topbar-heading";
-      title.replaceWith(heading);
-      heading.append(title);
-    }
-    var existing = heading.querySelector(".breadcrumb");
-    if (!item || !item.group) {
-      if (existing) existing.remove();
-      return;
-    }
-    var crumb = existing || document.createElement("nav");
-    crumb.className = "breadcrumb";
-    crumb.setAttribute("aria-label", "breadcrumb");
-    var groupLabelKey = "nav.group." + item.group;
-    var labelKey = "nav." + item.key;
-    crumb.innerHTML =
-      '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#' +
-      (NAV_GROUP_ICONS[item.group] || "icon-inbox") +
-      '"/></svg><span class="breadcrumb-parent" data-i18n="' +
-      groupLabelKey +
-      '">' +
-      bootT(groupLabelKey) +
-      '</span><span class="breadcrumb-sep" aria-hidden="true">›</span><span class="breadcrumb-current" data-i18n="' +
-      labelKey +
-      '">' +
-      bootT(labelKey) +
-      "</span>";
-    if (!existing) heading.prepend(crumb);
-  }
-  window.SMSINBOX_renderBreadcrumb = renderBreadcrumb;
 
   // The account button is the system-management entry now that the module
   // no longer renders in the nav; give it the same current-page marking the
@@ -407,9 +344,6 @@
   // applyI18n rewrites data-i18n nodes after the module loads.
   var BOOT_ZH = {
     "nav.main": "主导航",
-    "nav.group.messages": "短信",
-    "nav.group.push": "推送",
-    "nav.group.extend": "扩展",
     "nav.deviceList": "设备",
     "nav.inbox": "收件箱",
     "nav.devices": "设备列表",
@@ -434,9 +368,6 @@
   };
   var BOOT_EN = {
     "nav.main": "Main",
-    "nav.group.messages": "Messages",
-    "nav.group.push": "Push",
-    "nav.group.extend": "Extend",
     "nav.deviceList": "Devices",
     "nav.inbox": "Inbox",
     "nav.devices": "Devices",

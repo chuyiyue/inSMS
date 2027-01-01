@@ -818,6 +818,36 @@ describe("site consistency", () => {
     }
   });
 
+  it("drops the FinTrack page breadcrumb and keeps the older path copy", () => {
+    // 3fd2980 (2026-12-28) added the title breadcrumb. The sidebar groups
+    // went away in aff289f; the crumb and its group field stayed. Both are
+    // gone. Shortcut menu paths and the channel wizard's back button
+    // predate that layout pass and stay.
+    const boot = readFileSync("public/sidebar-boot.js", "utf8");
+    const shell = readFileSync("public/shell.js", "utf8");
+    const css = readFileSync("public/css/shell.css", "utf8");
+    const registry = readFileSync("public/registry.js", "utf8");
+    const i18n = readFileSync("public/i18n.js", "utf8");
+    for (const source of [boot, shell, css, registry, i18n]) {
+      expect(source).not.toContain("breadcrumb");
+      expect(source).not.toContain("topbar-heading");
+      expect(source).not.toContain("nav.group.");
+    }
+    expect(boot).not.toContain("renderBreadcrumb");
+    expect(shell).not.toContain("SMSINBOX_renderBreadcrumb");
+    expect(registry).not.toMatch(/group:\s*"/);
+    expect(i18n).not.toContain('"nav.group.messages"');
+
+    const devices = readFileSync("public/devices.html", "utf8");
+    expect(devices).toContain("信息 › 内容");
+    expect(MESSAGES["zh-CN"]["guide.ios.autoContent"]).toContain("信息 › 内容");
+    expect(MESSAGES.en["guide.ios.autoContent"]).toContain("Message › Content");
+    const notify = readFileSync("public/notify.html", "utf8");
+    expect(notify).toContain('id="notify-back"');
+    expect(notify).toContain('data-i18n="common.back"');
+    expect(MESSAGES["zh-CN"]["common.back"]).toBe("返回");
+  });
+
   it("defines every referenced icon symbol in the shared sprite", () => {
     const sprite = readFileSync("public/icons.svg", "utf8");
     const defined = new Set([...sprite.matchAll(/<symbol id="(icon-[a-z-]+)"/g)].map((m) => m[1]));
