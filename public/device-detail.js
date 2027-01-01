@@ -109,7 +109,7 @@ export function closeDeviceDetail() {
     active?.classList.remove("is-highlighted");
   }
   // Leaving the detail view clears a #dev- deep link so later list
-  // refreshes cannot resurrect the drawer (Roye hit this: sending a test
+  // refreshes cannot resurrect the drawer (hit in practice: sending a test
   // message re-opened the drawer because the hash was still in the URL).
   if ((location.hash || "").startsWith("#dev-")) {
     history.replaceState(null, "", `${location.pathname}${location.search}`);
@@ -379,7 +379,7 @@ function buildAdvancedPanel(device) {
   typeNote.textContent = t("devices.typeNote");
   typeSection.append(typeTitle, typeField.root, typeNote);
 
-  // Save and delete stack vertically, one per row (Roye); the save button
+  // Save and delete stack vertically, one per row; the save button
   // stays bound to the rename form via its form attribute.
   const actions = document.createElement("div");
   actions.className = "device-advanced-actions";
@@ -426,7 +426,7 @@ async function submitDeviceRename(device, input, save, errorBox) {
     return;
   }
   if (name === String(device?.name || "")) {
-    // Unchanged is not worth a word (Roye): saving with only the type
+    // Unchanged is not worth a word: saving with only the type
     // changed, or with nothing changed, stays silent here.
     return;
   }
