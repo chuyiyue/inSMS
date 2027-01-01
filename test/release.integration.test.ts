@@ -49,6 +49,7 @@ const EXPECTED_MIGRATIONS = [
   "0030_google_voice_receive_first.sql",
   "0031_sa_poll_stoploss.sql",
   "0032_security_residual_medium.sql",
+  "0033_drop_gv_draft_legacy.sql",
 ];
 const TABLES = [
   "api_tokens",
@@ -2039,6 +2040,113 @@ describe("release storage edges", () => {
     const restored = await expectStatus(await call("/api/v1/me", {}, cookie), 200);
     expect(restored.user).toMatchObject({ locale: "zh-CN", translate_enabled: true });
   }, 20_000);
+
+  it("drops legacy gv_accounts and is_primary without touching address or message rows", async () => {
+    await resetSchema("0032_security_residual_medium.sql");
+    const userId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const deviceId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const addressId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const messageId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    await runSql(
+      env.DB,
+      "INSERT INTO users (id, username, password_hash, created_at) VALUES (?, 'legacy-gv', 'x', 1)",
+      [userId],
+    );
+    await runSql(
+      env.DB,
+      "INSERT INTO devices (id, user_id, name, token_hash, created_at) VALUES (?, ?, 'Voice', 'tok-gv-legacy', 1)",
+      [deviceId, userId],
+    );
+    await runSql(
+      env.DB,
+      "INSERT INTO gv_email_domains (id, domain, enabled, created_at, updated_at) VALUES ('dom-legacy', 'legacy.example', 1, 1, 1)",
+    );
+    await runSql(
+      env.DB,
+      "INSERT INTO gv_accounts (id, device_id, name, voice_number, state, created_at, updated_at) VALUES (?, ?, 'Draft', NULL, 'draft', 1, 1)",
+      [deviceId, deviceId],
+    );
+    await runSql(
+      env.DB,
+      `INSERT INTO gv_device_addresses (id, device_id, domain_id, address, is_primary, enabled, created_at, updated_at, revision, user_id)
+       VALUES (?, ?, 'dom-legacy', 'keep111111@legacy.example', 1, 1, 1, 1, 1, ?)`,
+      [addressId, deviceId, userId],
+    );
+    await runSql(
+      env.DB,
+      "INSERT INTO messages (id, device_id, from_number, to_number, content, content_hash, code, raw_payload, received_at, created_at) VALUES (?, ?, '10086', '', '保留短信', 'hash-gv-legacy-keep', NULL, '{}', 1, 1)",
+      [messageId, deviceId],
+    );
+
+    const sql = readFileSync("migrations/0033_drop_gv_draft_legacy.sql", "utf8");
+    expect(sql).toMatch(/DROP INDEX IF EXISTS idx_gv_address_single_primary/);
+    expect(sql).toMatch(/DROP COLUMN is_primary/);
+    expect(sql).toMatch(/DROP TABLE IF EXISTS gv_accounts/);
+    expect(sql).not.toMatch(/\b(delete|update)\b/i);
+
+    await applyFiles(["0033_drop_gv_draft_legacy.sql"]);
+
+    expect(
+      await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'gv_accounts'").first(),
+    ).toBeNull();
+    const columns = await env.DB.prepare("PRAGMA table_info(gv_device_addresses)").all<{ name: string }>();
+    expect(columns.results.map((column) => column.name)).not.toContain("is_primary");
+    expect(
+      await env.DB.prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_gv_address_single_primary'",
+      ).first(),
+    ).toBeNull();
+
+    const kept = await env.DB.prepare(
+      "SELECT address, enabled, name, user_id, revision FROM gv_device_addresses WHERE id = ?",
+    )
+      .bind(addressId)
+      .first<{ address: string; enabled: number; name: string | null; user_id: string; revision: number }>();
+    expect(kept).toEqual({
+      address: "keep111111@legacy.example",
+      enabled: 1,
+      name: null,
+      user_id: userId,
+      revision: 1,
+    });
+    const message = await env.DB.prepare("SELECT content, device_id FROM messages WHERE id = ?")
+      .bind(messageId)
+      .first<{ content: string; device_id: string }>();
+    expect(message).toEqual({ content: "保留短信", device_id: deviceId });
+
+    const createdId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    await runSql(
+      env.DB,
+      `INSERT INTO gv_device_addresses (id, device_id, domain_id, address, enabled, created_at, updated_at, revision, user_id)
+       VALUES (?, ?, 'dom-legacy', 'new2222222@legacy.example', 1, 2, 2, 1, ?)`,
+      [createdId, deviceId, userId],
+    );
+    const listed = await env.DB.prepare(
+      "SELECT id, enabled FROM gv_device_addresses WHERE address = ? AND revoked_at IS NULL",
+    )
+      .bind("new2222222@legacy.example")
+      .first<{ id: string; enabled: number }>();
+    expect(listed).toEqual({ id: createdId, enabled: 1 });
+
+    await runSql(
+      env.DB,
+      "UPDATE gv_device_addresses SET revoked_at = 3, enabled = 0, updated_at = 3 WHERE id = ?",
+      [createdId],
+    );
+    expect(
+      await env.DB.prepare("SELECT id FROM gv_device_addresses WHERE address = ? AND revoked_at IS NULL")
+        .bind("new2222222@legacy.example")
+        .first(),
+    ).toBeNull();
+    const still = await env.DB.prepare("SELECT content FROM messages WHERE id = ?")
+      .bind(messageId)
+      .first<{ content: string }>();
+    expect(still).toEqual({ content: "保留短信" });
+    const domain = await env.DB.prepare("SELECT domain FROM gv_email_domains WHERE id = 'dom-legacy'").first<{
+      domain: string;
+    }>();
+    expect(domain).toEqual({ domain: "legacy.example" });
+  });
 });
 
 describe("release checklist", () => {

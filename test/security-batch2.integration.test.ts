@@ -136,8 +136,8 @@ beforeAll(async () => {
   await db.prepare("INSERT INTO gv_email_domains (id, domain, enabled, created_at, updated_at) VALUES ('dom-b2', ?, 1, ?, ?)")
     .bind(DOMAIN, now, now).run();
   await db.prepare(
-    `INSERT INTO gv_device_addresses (id, device_id, domain_id, address, is_primary, enabled, revoked_at, created_at, updated_at, last_received_at, name, revision, user_id)
-     VALUES (?, ?, 'dom-b2', ?, 1, 1, NULL, ?, ?, NULL, 'b2', 1, ?)`,
+    `INSERT INTO gv_device_addresses (id, device_id, domain_id, address, enabled, revoked_at, created_at, updated_at, last_received_at, name, revision, user_id)
+     VALUES (?, ?, 'dom-b2', ?, 1, NULL, ?, ?, NULL, 'b2', 1, ?)`,
   ).bind(ADDRESS_ID, DEVICE_ID, ADDRESS, now, now, USER_ID).run();
   // One enabled channel so the push path (notify_outbox rows) is observable.
   await db.prepare(

@@ -40,6 +40,7 @@
 - `0030_google_voice_receive_first.sql`
 - `0031_sa_poll_stoploss.sql`
 - `0032_security_residual_medium.sql`
+- `0033_drop_gv_draft_legacy.sql`
 
 `0029_google_voice_v5.sql` 只给 Google Voice 的地址表追加 `name`、`revision`、`user_id` 列并新增全局接收规则表（`gv_filter_settings`、`gv_keywords`、`gv_keyword_expansions`）。它把旧账户名称复制到地址名称，不重新启用任何已停用的地址，不删短信，也不改历史关联；过期挑战会话与过期确认记录会被清理。跑之前照常先备份 D1。
 
@@ -48,6 +49,8 @@
 `0031_sa_poll_stoploss.sql` 只做加法：给 `sa_accounts` 追加轮询失败计数、首次失败时间、下次允许请求时间和坏密钥熔断时间戳，给 `sa_orders` 追加失败计数、首次失败时间、人工处置标记和验证码确认成功标记。所有新列都有默认值，不改已有订单与账号，不删行。跑之前照常先备份 D1。
 
 `0032_security_residual_medium.sql` 只做加法：给 `notify_channels` 追加渠道级冷却/熔断列（`next_allowed_at`、`paused_until`、`guard_failures`），给 `sa_orders` 追加可空的 `quote_id`，并新增 `(account_id, provider_activation_id)` 的部分唯一索引（只约束非 NULL，未认领的订单不受影响）。不删行、不改已有数据。跑之前照常先备份 D1。
+
+`0033_drop_gv_draft_legacy.sql` 只删除已经没有读者的遗留对象：`gv_accounts` 表（含 draft/setting_up/active/paused/archived 的 `state` 列和 `idx_gv_accounts_state`）、`gv_device_addresses.is_primary` 列，以及依赖该列的部分唯一索引 `idx_gv_address_single_primary`。不删、不改 `messages` 行，不删、不改地址行的其余列，不动域名和其余 GV 表。删除地址只拒绝仍启用的地址，不再区分主地址。历史迁移文件保持原样。部署前先备份 D1；由流水线 `wrangler d1 migrations apply` 执行，不要连上生产库手改。
 
 `0005_device_push.sql` 只追加 `push_token_hash`、`push_revoked_at` 和唯一索引。它不改已有 `token_hash`，不改短信，不删行。SQLite 的唯一索引允许多个 NULL，还没签发推送链接的旧设备可以共存。
 

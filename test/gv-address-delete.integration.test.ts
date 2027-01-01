@@ -1,7 +1,7 @@
-// Delete guard for Google Voice inbox addresses (0.2.68).
-// A primary address or one that is still enabled is refused. A disabled
-// non-primary address is soft-deleted: the binding is revoked, a tombstone
-// reserves the address, and historical messages stay.
+// Delete guard for Google Voice inbox addresses.
+// An address that is still enabled is refused. A disabled address is
+// soft-deleted: the binding is revoked, a tombstone reserves the address,
+// and historical messages stay. There is no primary-address flag.
 import { readFileSync, readdirSync } from "node:fs";
 import { Miniflare } from "miniflare";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -72,7 +72,6 @@ async function insertAddress(input: {
   id: string;
   address: string;
   deviceId: string;
-  primary?: boolean;
   enabled?: boolean;
   name?: string;
 }): Promise<void> {
@@ -83,14 +82,13 @@ async function insertAddress(input: {
   ).bind(input.deviceId, adminId, input.name ?? input.address, `hash-${input.deviceId}`, now).run();
   await db.prepare(
     `INSERT INTO gv_device_addresses
-     (id, device_id, domain_id, address, is_primary, enabled, revoked_at, created_at, updated_at, name, revision, user_id)
-     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, 1, ?)`,
+     (id, device_id, domain_id, address, enabled, revoked_at, created_at, updated_at, name, revision, user_id)
+     VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, 1, ?)`,
   ).bind(
     input.id,
     input.deviceId,
     DOMAIN_ID,
     input.address,
-    input.primary ? 1 : 0,
     input.enabled === false ? 0 : 1,
     now,
     now,
@@ -166,41 +164,37 @@ describe("google voice address delete", () => {
     }
   });
 
-  it("refuses to delete a primary address", async () => {
+  it("deletes a disabled address and has no primary-address gate", async () => {
     await insertAddress({
-      id: "gvdel-primary",
+      id: "gvdel-on",
       address: "smsinbox@outtw.com",
-      deviceId: "gvdel-device-primary",
-      primary: true,
+      deviceId: "gvdel-device-on",
       enabled: true,
-      name: "主地址",
+      name: "启用中",
     });
     await insertAddress({
-      id: "gvdel-primary-off",
-      address: "old-primary@1791147.xyz",
-      deviceId: "gvdel-device-primary-off",
-      primary: true,
+      id: "gvdel-off",
+      address: "old-box@1791147.xyz",
+      deviceId: "gvdel-device-off",
       enabled: false,
-      name: "旧主地址",
+      name: "已停用",
     });
 
-    const enabled = await call("/api/plugins/google-voice/addresses/gvdel-primary", { method: "DELETE" });
+    const enabled = await call("/api/plugins/google-voice/addresses/gvdel-on", { method: "DELETE" });
     expect(enabled.status).toBe(409);
-    expect(enabled.body.code).toBe("ADDRESS_PRIMARY");
-    expect(enabled.body.error).toContain("切换主地址");
-    expect(enabled.body.error).toContain("禁用");
+    expect(enabled.body.code).toBe("ADDRESS_ENABLED");
+    expect(enabled.body.error).not.toContain("主地址");
 
-    const disabled = await call("/api/plugins/google-voice/addresses/gvdel-primary-off", { method: "DELETE" });
-    expect(disabled.status).toBe(409);
-    expect(disabled.body.code).toBe("ADDRESS_PRIMARY");
-    expect(disabled.body.error).toContain("切换主地址");
-
-    const still = await db.prepare(
-      "SELECT id FROM gv_device_addresses WHERE revoked_at IS NULL AND id IN ('gvdel-primary', 'gvdel-primary-off')",
-    ).all<{ id: string }>();
-    expect(still.results.map((row) => row.id).sort()).toEqual(["gvdel-primary", "gvdel-primary-off"]);
-    const tombs = await db.prepare("SELECT COUNT(*) AS total FROM gv_address_tombstones").first<{ total: number }>();
-    expect(Number(tombs?.total ?? 0)).toBe(0);
+    const disabled = await call("/api/plugins/google-voice/addresses/gvdel-off", { method: "DELETE" });
+    expect(disabled.status).toBe(200);
+    const gone = await db.prepare(
+      "SELECT revoked_at FROM gv_device_addresses WHERE id = 'gvdel-off'",
+    ).first<{ revoked_at: number | null }>();
+    expect(gone?.revoked_at).not.toBeNull();
+    const kept = await db.prepare(
+      "SELECT revoked_at FROM gv_device_addresses WHERE id = 'gvdel-on'",
+    ).first<{ revoked_at: number | null }>();
+    expect(kept?.revoked_at).toBeNull();
   });
 
   it("refuses to delete an enabled address", async () => {
@@ -233,7 +227,6 @@ describe("google voice address delete", () => {
       id: "gvdel-old",
       address: "legacy@1791147.xyz",
       deviceId: "gvdel-device-old",
-      primary: false,
       enabled: false,
       name: "旧地址",
     });
