@@ -2,7 +2,7 @@
 // 收件邮箱 (the address list, nothing else) and 设置 (intake & display rules,
 // the keyword allowlist, the 收件域名 block and the 接入 guide).
 //
-// 0.2.61 layout decisions (Roye's UI pass):
+// 0.2.61 layout decisions (maintainer's UI pass):
 // - The 收件域名 block and the 接入 guide moved out of the addresses tab into
 //   the settings group: addresses is a list to read, settings is where the
 //   wiring lives. Both keep every control (add / disable / delete domain) so
