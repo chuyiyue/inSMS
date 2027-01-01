@@ -258,7 +258,7 @@ function gvAddressRecord(address, panel) {
   onAction(remove, async () => {
     const confirmed = await openModal({
       title: t("gv.address.delete"),
-      text: t("gv.address.deleteConfirm"),
+      text: t("gv.address.deleteConfirm", { address: address.address }),
       confirmLabel: t("common.delete"),
       danger: true,
     });

@@ -229,11 +229,15 @@ export const routes: readonly RouteDefinition[] = [
     auth: "admin-sensitive",
     handler: async ({ request, plugin }) => {
       const addressId = routeParams(request).addressId ?? "";
-      // Soft delete (v5 §2.2): one confirmation client-side; history and the
-      // address reservation are preserved, only intake stops.
-      const ok = await softDeleteAddress(plugin.env.DB, addressId, Date.now());
-      if (!ok) return json({ ok: false, error: "地址不存在" }, 404);
-      return json({ ok: true });
+      // Soft delete: history stays, the address binding is reserved. Primary
+      // and enabled rows are refused with an actionable 409.
+      try {
+        const ok = await softDeleteAddress(plugin.env.DB, addressId, Date.now());
+        if (!ok) return json({ ok: false, error: "地址不存在" }, 404);
+        return json({ ok: true });
+      } catch (error) {
+        return addressErrorResponse(error);
+      }
     },
   },
 

@@ -206,8 +206,12 @@ export const tools: readonly McpToolDefinition[] = [
       const rows = await scopedAddresses(plugin.env.DB, token);
       const target = rows.find((row) => row.id === String(args.address_id ?? ""));
       if (!target) return text("未找到地址，或该地址不在授权范围内", null);
-      const ok = await softDeleteAddress(plugin.env.DB, target.id, Date.now());
-      return text(ok ? "已删除，历史短信保留，地址不再接收" : "删除失败", { deleted: ok });
+      try {
+        const ok = await softDeleteAddress(plugin.env.DB, target.id, Date.now());
+        return text(ok ? "已删除，历史短信保留，地址不再接收" : "删除失败", { deleted: ok });
+      } catch (error) {
+        return mcpAddressError(error);
+      }
     },
   },
   {

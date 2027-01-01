@@ -984,6 +984,15 @@ describe("google-voice v5 address management (v5 §2)", () => {
     const address = created.body.address as { id: string; address: string };
     expect(await deliver(address.address, gvMail(address.address, "Your code is 444444"))).toBe(1);
 
+    // An enabled address is refused until it is disabled.
+    const blocked = await call(`/api/plugins/google-voice/addresses/${address.id}`, { method: "DELETE" });
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.code).toBe("ADDRESS_ENABLED");
+
+    const disabled = await call(`/api/plugins/google-voice/addresses/${address.id}`,
+      patchInit({ revision: 1, enabled: false }));
+    expect(disabled.status).toBe(200);
+
     const removed = await call(`/api/plugins/google-voice/addresses/${address.id}`, { method: "DELETE" });
     expect(removed.status).toBe(200);
     // Late mail is refused and nothing new is stored.
