@@ -7,7 +7,7 @@ const THEME_LABEL_KEY = {
   light: "shell.themeLight",
   dark: "shell.themeDark",
 };
-// One icon per mode (Roye): auto = contrast, light = sun, dark = moon.
+// One icon per mode: auto = contrast, light = sun, dark = moon.
 const THEME_ICON = {
   system: "/icons.svg#icon-contrast",
   light: "/icons.svg#icon-sun",
