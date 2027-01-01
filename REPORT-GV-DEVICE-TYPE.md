@@ -1,7 +1,7 @@
 # REPORT-GV-DEVICE-TYPE — 设备类型加入 Google Voice（0.2.32）
 
 基线：origin/main `2ee4e93`（0.2.31）。分支：`fix/device-type-google-voice`。
-口径：Roye——GV 插件既然作为一个设备，设备类型里就该有 Google Voice，而不是展示"其他设备"。只动设备类型这一处，不动 GV 插件逻辑、不动设备创建/编辑其他行为、不动 `EMAIL_MAX_RAW_BYTES`、不动生产 D1。
+口径：用户——GV 插件既然作为一个设备，设备类型里就该有 Google Voice，而不是展示"其他设备"。只动设备类型这一处，不动 GV 插件逻辑、不动设备创建/编辑其他行为、不动 `EMAIL_MAX_RAW_BYTES`、不动生产 D1。
 
 ## 一、根因与改动
 
