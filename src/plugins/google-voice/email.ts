@@ -1,4 +1,4 @@
-// The Google Voice email handler, receive-first (Roye 2026-12-09). Runs inside
+// The Google Voice email handler, receive-first (2026-12-09). Runs inside
 // the core email() entry point, only when this plugin is compiled AND enabled
 // AND ready.
 //
