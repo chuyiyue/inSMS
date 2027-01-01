@@ -117,7 +117,7 @@ describe("plugin config panels (plugins page)", () => {
 });
 
 // The Google Voice settings panel was flattened in 0.2.23 and regrouped in
-// 0.2.44 (Roye's UI passes): one plugin, one flat card — the settings tab
+// 0.2.44 (maintainer's UI passes): one plugin, one flat card — the settings tab
 // groups by task (intake & display switches, keyword allowlist) with rare
 // surfaces inside a single default-collapsed advanced fold (the notify
 // page's advanced-block pattern), the persistent summary strip and the
@@ -218,7 +218,7 @@ describe("site consistency", () => {
       expect(html).toContain('src="/sidebar-boot.js"');
       expect(html).toContain('class="topbar"');
       // The message search box belongs to the inbox only; the other pages'
-      // topbars do not carry it (Roye, 2026-11-04).
+      // topbars do not carry it (2026-11-04).
       if (file === "public/index.html") {
         expect(html).toContain('placeholder="搜索正文、号码或验证码"');
       } else {
@@ -447,7 +447,7 @@ describe("site consistency", () => {
     const boot = readFileSync("public/sidebar-boot.js", "utf8");
     const css = readFileSync("public/css/shell.css", "utf8");
     expect(boot).toContain('row.className = "sidebar-brand-row"');
-    // The device section has no header row at all (Roye): no 设备 label,
+    // The device section has no header row at all: no 设备 label,
     // no container for it, no collapse toggle — just the list.
     expect(boot).not.toContain("sidebar-label");
     expect(boot).not.toContain("sidebar-devices-title");
@@ -542,7 +542,7 @@ describe("site consistency", () => {
   });
 
   it("shows only the recipient on notify channel cards", () => {
-    // Roye: the one line under a channel's name names who receives its
+    // Maintainer: the one line under a channel's name names who receives its
     // pushes — never a key, token, sender or transport detail — and the
     // card carries no test-status row.
     const js = readFileSync("public/notify.js", "utf8");
@@ -563,7 +563,7 @@ describe("site consistency", () => {
   });
 
   it("titles notify channel cards with the note and badges the kind under it", () => {
-    // Roye: the owner's remark is the big plain title; the kind label
+    // Maintainer: the owner's remark is the big plain title; the kind label
     // (Webhook, email, Telegram, ...) rides under it as a pill badge.
     // Never the other way round, and never the raw kind value.
     const js = readFileSync("public/notify.js", "utf8");
