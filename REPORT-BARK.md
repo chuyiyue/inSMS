@@ -1,7 +1,7 @@
 # SMSinBox Bark 推送渠道升级报告 — 可选自定义请求头 (0.2.18)
 
 - 分支：`feat/bark-headers`（基于 `origin/main` `71773d8`，0.2.16）
-- PR：**https://github.com/chuyiyue/SMSinBox/pull/130**（`gh pr create --base main`，未合 main、未部署，等 Roye 确认）
+- PR：**https://github.com/chuyiyue/SMSinBox/pull/130**（`gh pr create --base main`，未合 main、未部署，等用户确认）
 - 设计文档：`~/workspace/user/files/SMSinBox-Bark.md`（§3–§4 已逐条实现，§5 逐条验收见下）
 - 版本：main 为 0.2.16 → bump 到 **0.2.17**（package.json + package-lock.json；package-lock 此前停留在 0.2.15，一并补齐）
 
@@ -52,7 +52,7 @@ Bark 表单（Device key + 服务器）下方新增默认折叠的"高级设置"
 ## 验收结果（文档 §5 逐条）
 
 1. **旧 Bark 渠道行为不变** — 通过。单元测试钉住：无 `headers` 的配置解析结果与旧形态完全一致（`toEqual`），发出的请求 URL、请求头（仅 `content-type`）、请求体逐字段与升级前相同。
-2. **CMCC 网关测试发送返回 200 且 `data.status` 为 `ws_written`** — **未验证（无法实测）**。本线没有任何真实令牌，未做任何真实发送。已用 mock fetch 单元测试覆盖同一条配置路径：服务器填根路径、`Authorization: Bearer <占位符>`、Device key 合法，发送请求带上网关所需请求头且 URL/请求体形态正确。真实网关测试发送由 Roye 上线后在页面上配好自己的令牌点一次"测试发送"完成。
+2. **CMCC 网关测试发送返回 200 且 `data.status` 为 `ws_written`** — **未验证（无法实测）**。本线没有任何真实令牌，未做任何真实发送。已用 mock fetch 单元测试覆盖同一条配置路径：服务器填根路径、`Authorization: Bearer <占位符>`、Device key 合法，发送请求带上网关所需请求头且 URL/请求体形态正确。真实网关测试发送由用户上线后在页面上配好自己的令牌点一次"测试发送"完成。
 3. **列表/详情不返回明文密钥，编辑留空不清掉** — 通过（单元测试层面）。`redactConfig()` 打码测试：`Authorization`/`x-api-key` 值打码、非敏感头（如 `x-tag`）原样返回、`device_key` 打码；列表/详情接口共用同一条 `redactConfig` 路径。编辑合并测试：留空、提交打码占位、完全不提交 `headers` 均保留原值，`null` 删除。
 4. **推送日志和 Worker 日志中没有令牌** — 通过（单元测试层面）。mock fetch 抛出引用令牌与 device key 的错误后，`NotifyResult.error` 与日志文本中两者均被替换为 `***`。
 5. **其他渠道发送行为不受影响** — 通过。`postJson()` 改动为纯增量可选参数；全量测试中 Telegram、企业微信、飞书、钉钉、NotifyX、MeowPush、邮件、Webhook 的既有断言全部通过。
@@ -60,9 +60,9 @@ Bark 表单（Device key + 服务器）下方新增默认折叠的"高级设置"
 
 ## 诚实声明（未验证项）
 
-- **真实 CMCC 网关测试发送**：未做，见 §5 第 2 条。上线后需要 Roye 在通知渠道页配置自己的令牌点一次"测试发送"验证 `data.status === "ws_written"` 和手机收到推送。
+- **真实 CMCC 网关测试发送**：未做，见 §5 第 2 条。上线后需要用户在通知渠道页配置自己的令牌点一次"测试发送"验证 `data.status === "ws_written"` 和手机收到推送。
 - **真实浏览器走查**：未做。前端改动经过 `node --check` 语法检查、i18n 键一致性测试与全量测试，但折叠区块、编辑回填、行首 `-` 删除等交互未在真实浏览器中人工走过一遍。
-- 生产 D1 未触碰，未做任何线上部署（按交付约束，合 main 前由 Roye 确认）。
+- 生产 D1 未触碰，未做任何线上部署（按交付约束，合 main 前由用户确认）。
 
 ## 交付状态
 
