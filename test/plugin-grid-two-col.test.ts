@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Regression guard for the 0.2.45 plugin-grid layout (Roye's screenshot,
+// Regression guard for the 0.2.45 plugin-grid layout (maintainer's screenshot,
 // 2026-12-12): the 已构建插件 cards stacked full width, one plugin per row.
 // They now show two per row on wide screens and stay one column on phones —
 // presentation only. These assertions pin the grid shape so a future edit
