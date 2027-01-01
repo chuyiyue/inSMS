@@ -280,7 +280,7 @@ export function renderNotification(input: {
   locale?: "zh-CN" | "en";
 }): NotifyText {
   const who = input.from.trim() || "未知号码";
-  // Title template (Roye): the first line names the receiving device —
+  // Title template: the first line names the receiving device —
   // "来自{device}的新短信" — with the verification code appended when
   // there is one. It follows the system language like the body's
   // framing lines do. The body text below keeps its existing format.
