@@ -1,4 +1,4 @@
-// Quarantined mail storage (receive-first intake, Roye 2026-12-09). Accepted
+// Quarantined mail storage (receive-first intake, 2026-12-09). Accepted
 // mail that is not a Voice SMS shape — non-Voice mail, MMS, voicemail,
 // unparsable or bodyless MIME — is kept here in full for the admin: sender,
 // subject, body, classification, source verdict and time. It is never stored
