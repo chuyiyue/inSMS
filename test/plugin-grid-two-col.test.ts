@@ -49,4 +49,16 @@ describe("plugin grid is two-up on wide screens", () => {
   it("lets the empty state span the whole grid", () => {
     expect(pages).toContain(".plugin-grid > .empty { grid-column: 1 / -1; }");
   });
+
+  it("places plugin-list directly inside .page without outer settings-section card or builtTitle heading", () => {
+    const html = readFileSync(join(process.cwd(), "public", "plugins.html"), "utf8");
+    const i18n = readFileSync(join(process.cwd(), "public", "i18n.js"), "utf8");
+
+    expect(html).not.toContain("已构建插件");
+    expect(html).not.toContain("plugin.builtTitle");
+    expect(html).not.toContain("settings-section");
+    expect(html).toContain('<p id="plugin-error" class="callout danger" role="alert" hidden></p>');
+    expect(html).toMatch(/<div class="page">\s*<p id="plugin-error"[^>]*><\/p>\s*<div id="plugin-list" class="plugin-grid"><\/div>\s*<\/div>/);
+    expect(i18n).not.toContain("builtTitle");
+  });
 });
