@@ -3,7 +3,7 @@
 // Authenticated with Bearer token, shared with REST external API.
 
 import { json, readLimitedBytes } from "../../http";
-import { APP_VERSION } from "../../version";
+import { SEMVER_VERSION } from "../../version";
 import { hasPermission, requireExtToken } from "../ext-auth";
 import { executeMcpTool, MCP_TOOL_REGISTRY } from "./tools";
 import {
@@ -103,7 +103,9 @@ export async function handleMcp(request: Request, env: Env, ctx: WaitCtx = { wai
         },
         serverInfo: {
           name: "smsinbox-mcp",
-          version: APP_VERSION,
+          // Protocol field: clients may parse semver, so serverInfo keeps
+          // the package.json semver mirror, not the date release version.
+          version: SEMVER_VERSION,
         },
       },
     });

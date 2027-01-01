@@ -3,7 +3,6 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import pkg from "../package.json";
 import { Miniflare } from "miniflare";
 import { bytesToBase64Url, hashPassword, sha256Hex, verifyPassword } from "../src/auth";
 import { seedAdmin } from "./seed-admin";
@@ -658,14 +657,14 @@ describe("release journey", () => {
     expect(await page.text()).toBe("asset");
   });
 
-  it("serves the package.json version on the system info endpoint", async () => {
+  it("serves the injected date version (dev without injection) on the system info endpoint", async () => {
     // Anonymous callers only learn whether GitHub login is enabled (the
     // login page needs it pre-login); version details need the session.
     const anon = await expectStatus(await call("/api/v1/system/info"), 200);
     expect(anon).toMatchObject({ ok: true, github_enabled: false });
     expect(anon).not.toHaveProperty("version");
     const info = await expectStatus(await call("/api/v1/system/info", {}, state.cookie), 200);
-    expect(info).toMatchObject({ ok: true, version: pkg.version, runtime: "Cloudflare Workers + D1" });
+    expect(info).toMatchObject({ ok: true, version: "dev", commit: null, deployedAt: null, runtime: "Cloudflare Workers + D1" });
   });
 
   it("stores the display-only profile username in schema_meta and clears it again", async () => {

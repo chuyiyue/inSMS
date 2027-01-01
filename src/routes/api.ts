@@ -152,7 +152,7 @@ import { createInboxStream, resolveCursor, SSE_BATCH, SSE_HOLD_MS } from "../sse
 import type { UserRecord } from "../types";
 import type { ApiTokenView } from "../types";
 import { EXT_PERMISSIONS, type ExtPermission, tokenRecordToView } from "./ext-auth";
-import { APP_VERSION } from "../version";
+import { resolveAppVersion, resolveCommit, resolveDeployedAt } from "../version";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SESSION_ID_RE = /^[0-9a-f]{64}$/;
@@ -620,7 +620,14 @@ async function systemInfo(request: Request, env: Env): Promise<Response> {
   const configured = githubSettings(env) !== null;
   const user = await findRequestSession(request, env);
   if (!user) return json({ ok: true, github_enabled: await githubLoginEnabled(env) });
-  return json({ ok: true, version: APP_VERSION, runtime: "Cloudflare Workers + D1", github_enabled: configured });
+  return json({
+    ok: true,
+    version: resolveAppVersion(env),
+    commit: resolveCommit(env),
+    deployedAt: resolveDeployedAt(env),
+    runtime: "Cloudflare Workers + D1",
+    github_enabled: configured,
+  });
 }
 
 async function changePassword(request: Request, env: Env): Promise<Response> {

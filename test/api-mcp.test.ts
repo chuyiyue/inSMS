@@ -5,7 +5,7 @@ import { sha256Hex } from "../src/auth";
 import { touchApiTokenLastUsed } from "../src/db";
 import { seedAdmin } from "./seed-admin";
 import worker from "../src/index";
-import { APP_VERSION } from "../src/version";
+import { SEMVER_VERSION } from "../src/version";
 
 const ORIGIN = "http://smsinbox.test";
 const ADMIN_PASSWORD = "admin-secret-password";
@@ -456,7 +456,9 @@ describe("External REST API (/api/ext/v1)", () => {
 
   it("serves /health and /me with token details", async () => {
     const health = await expectStatus(await call("/api/ext/v1/health", {}, undefined, fullToken), 200);
-    expect(health).toMatchObject({ ok: true, data: { status: "ok", version: APP_VERSION } });
+    // No APP_VERSION var is injected in tests, so health shows the dev
+    // placeholder rather than impersonating a production number.
+    expect(health).toMatchObject({ ok: true, data: { status: "ok", version: "dev", commit: null, deployedAt: null } });
 
     const me = await expectStatus(await call("/api/ext/v1/me", {}, undefined, scopedDevAToken), 200);
     expect(me).toMatchObject({
@@ -837,7 +839,7 @@ describe("MCP Server (/mcp)", () => {
     expect(initRes.result).toMatchObject({
       protocolVersion: "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "smsinbox-mcp", version: APP_VERSION },
+      serverInfo: { name: "smsinbox-mcp", version: SEMVER_VERSION },
     });
 
     const notifRes = await call(

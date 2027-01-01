@@ -927,7 +927,7 @@ describe("site consistency", () => {
     expect(css).not.toMatch(/\.settings-section\s*\{[^}]*display:\s*none/);
   });
 
-  it("loads the displayed version from package.json instead of hardcoding it", () => {
+  it("loads the displayed date version from system info instead of hardcoding it", () => {
     const html = readFileSync("public/users.html", "utf8");
     const js = readFileSync("public/users.js", "utf8");
     const version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;

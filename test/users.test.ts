@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import pkg from "../package.json";
 import { pickDesignatedUser } from "../src/admin-user";
 import { hashPassword } from "../src/auth";
 import { SINGLE_USER_MERGED_KEY } from "../src/db";
@@ -297,13 +296,13 @@ describe("single admin", () => {
     expect(legacy.calls.some((call) => call.sql.startsWith("DELETE FROM users"))).toBe(false);
   });
 
-  it("reports the package.json version and serves only the GitHub flag anonymously", async () => {
+  it("reports the injected date version (dev without injection) and serves only the GitHub flag anonymously", async () => {
     const script = makeDb();
     const response = await handleApi(authed("/api/v1/system/info"), envFor(script.db));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       ok: true,
-      version: pkg.version,
+      version: "dev",
       runtime: "Cloudflare Workers + D1",
     });
 

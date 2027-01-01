@@ -11,7 +11,9 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  # write: after a successful production deploy the workflow pushes the
+  # release tag vYY.MM.DD.x to reserve the number.
+  contents: write
 
 jobs:
   deploy:
@@ -32,6 +34,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history and tags: release numbering reads today's tags.
+          fetch-depth: 0
+
+      - name: Compute release version
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          RELEASE_VERSION="$(node scripts/release-version.mjs)"
+          echo "RELEASE_VERSION=${RELEASE_VERSION}" >> "$GITHUB_ENV"
+          echo "COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "DEPLOYED_AT=$(TZ=Asia/Singapore date -Iseconds)" >> "$GITHUB_ENV"
+          echo "Release version: ${RELEASE_VERSION}"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -72,7 +88,12 @@ jobs:
         run: npx wrangler d1 migrations apply smsinbox --remote
 
       - name: Deploy Worker
-        run: npx wrangler deploy
+        run: >-
+          npx wrangler deploy
+          --var "APP_VERSION:${RELEASE_VERSION}"
+          --var "COMMIT:${COMMIT}"
+          --var "DEPLOYED_AT:${DEPLOYED_AT}"
+          --tag "v${RELEASE_VERSION}"
 
       - name: Sync admin secrets to Worker
         shell: bash
@@ -88,3 +109,20 @@ jobs:
           if [[ -n "$ADMIN_USERNAME_SECRET" && -n "$ADMIN_PASSWORD_SECRET" ]]; then
             ADMIN_USERNAME="$ADMIN_USERNAME_SECRET" ADMIN_PASSWORD="$ADMIN_PASSWORD_SECRET" npm run sync-admin
           fi
+
+      - name: Tag release
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v${RELEASE_VERSION}"
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null 2>&1; then
+            existing="$(git rev-parse "refs/tags/${tag}^{commit}")"
+            if [ "${existing}" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::Deploy succeeded but tag ${tag} already points at ${existing}; the production number was NOT reserved"
+              exit 1
+            fi
+            echo "Tag ${tag} already points at HEAD"
+          else
+            git tag "${tag}" HEAD
+          fi
+          git push origin "${tag}"

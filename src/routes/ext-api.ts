@@ -18,7 +18,7 @@ import { json, readJsonBody } from "../http";
 import { compileLikeQuery } from "../search";
 import { parseSourceSelection } from "../inbox-sources";
 import type { MessageView } from "../types";
-import { APP_VERSION } from "../version";
+import { SEMVER_VERSION, resolveAppVersion, resolveCommit, resolveDeployedAt } from "../version";
 import { createDeviceForUser, rotateDevicePushForUser } from "./api";
 import {
   deriveDeviceStatus,
@@ -82,7 +82,13 @@ export async function handleExtApi(request: Request, env: Env, _ctx: WaitCtx = {
 
   if (path === "/api/ext/v1/health") {
     if (method !== "GET") return extError(405, "METHOD_NOT_ALLOWED", "Method not allowed");
-    return extOk({ status: "ok", version: APP_VERSION, time: Date.now() });
+    return extOk({
+      status: "ok",
+      version: resolveAppVersion(env),
+      commit: resolveCommit(env),
+      deployedAt: resolveDeployedAt(env),
+      time: Date.now(),
+    });
   }
 
   if (path === "/api/ext/v1/me") {
@@ -510,7 +516,9 @@ export function getOpenApiSpec(): Record<string, unknown> {
     openapi: "3.0.3",
     info: {
       title: "inSMS External API",
-      version: APP_VERSION,
+      // Protocol field: clients may parse semver, so this stays the
+      // package.json semver mirror, not the date release version.
+      version: SEMVER_VERSION,
       description:
         "External REST API for SMS messages, verification codes (OTP), and devices: reads and status for every token, plus device creation and push-URL management for tokens holding the devices:create / devices:push permissions",
     },
