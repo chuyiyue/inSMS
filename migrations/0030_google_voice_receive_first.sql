@@ -1,4 +1,4 @@
--- Google Voice receive-first intake (Roye 2026-12-09): the email entry point
+-- Google Voice receive-first intake (2026-12-09): the email entry point
 -- keeps only transport-level gates (unknown address, rate limit, size limit).
 -- Content decisions move to the display layer; nothing is lost silently.
 --
