@@ -266,13 +266,23 @@ describe("site consistency", () => {
       const html = readFileSync(file, "utf8");
       expect(html).toContain('class="auth-body"');
       expect(html).toContain('class="auth-card"');
-      // Login centers the two-color wordmark; 404 keeps the plain brand with
-      // the theme-adapted logo mark. Both must carry the brand element.
+      // Login mirrors the sidebar brand wordmark (orange in glyph + SMS);
+      // 404 keeps the plain brand with the theme-adapted logo mark. Both must
+      // carry the brand element.
       expect(html).toMatch(/class="brand(\s|")/);
     }
     const login = readFileSync("public/login.html", "utf8");
-    expect(login).toContain('class="auth-title wordmark"');
-    expect(login).toContain('<span class="wordmark-in">in</span><span class="wordmark-sms">SMS</span>');
+    expect(login).toContain('class="brand brand-wordmark auth-brand"');
+    expect(login).toContain('aria-label="inSMS"');
+    expect(login).toContain('src="/logo-dark.svg"');
+    expect(login).not.toContain('src="/logo-light.svg"');
+    expect(login).toContain('<h1 class="auth-title">SMS</h1>');
+    expect(login).not.toContain("wordmark-in");
+    expect(login).not.toContain("wordmark-sms");
+    const shellCss = readFileSync("public/css/shell.css", "utf8");
+    expect(shellCss).not.toContain(".wordmark-in");
+    expect(shellCss).not.toContain(".wordmark-sms");
+    expect(shellCss).not.toContain(".auth-title.wordmark");
     const notFound = readFileSync("public/404.html", "utf8");
     expect(notFound).toContain('src="/logo-light.svg"');
     expect(notFound).toContain('src="/logo-dark.svg"');

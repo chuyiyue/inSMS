@@ -507,20 +507,32 @@
 }
 
 .auth-card .brand { padding: 0; }
-/* Login header is a single centered wordmark: orange "in" beside the
-   foreground-colored "SMS", so the brand name appears once. */
-.auth-brand { justify-content: center; gap: 0; }
-.auth-title { margin: 0; font-size: var(--fs-2xl); }
-.auth-title.wordmark {
-  display: inline-flex;
+/* Login header mirrors the sidebar wordmark at a larger scale: the orange
+   "in" glyph beside foreground-colored "SMS", so the brand appears once. */
+.auth-brand {
+  justify-content: center;
   align-items: baseline;
-  font-size: clamp(2.75rem, 15vw, 3.5rem);
+  gap: 0.06em;
+  font-size: clamp(2.75rem, 13vw, 3.5rem);
+  color: var(--text);
+}
+.auth-brand .mark {
+  width: 1.06em;
+  height: 1.06em;
+  border-radius: initial;
+  overflow: visible;
+}
+.auth-brand .mark img {
+  transform: translateY(0.09em);
+}
+.auth-title { margin: 0; font-size: var(--fs-2xl); }
+.auth-brand .auth-title {
+  font-size: 1em;
   font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 1.05;
+  line-height: 1;
+  color: inherit;
 }
-.wordmark-in { color: #F48120; }
-.wordmark-sms { color: var(--text); }
 .auth-card form { display: grid; gap: 14px; margin-top: 20px; }
 .auth-card .button, .auth-card button[type="submit"] { width: 100%; }
 .auth-error { margin: 16px 0 0; }
