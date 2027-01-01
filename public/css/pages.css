@@ -36,7 +36,7 @@
 
 /* The segmented range sizes to its labels and must never be squeezed
    below content width — squeezing is what pushed the last segment out
-   of the pill and over the summary. The form wraps instead. */
+   of the track and over the summary. The form wraps instead. */
 .filters .filter-range {
   flex: 0 0 auto;
   min-width: min-content;
@@ -63,6 +63,20 @@
 .filterbar .filters .select-toggle {
   height: 40px;
   min-height: 40px;
+}
+
+/* The range track is the same 40px as the search box and the selects.
+   Segments stretch inside the 3px padding. The mobile 44px button
+   minimum would otherwise make this track 50px and step off the row.
+   .filters (not .filterbar) so the rule still applies after the form
+   moves into the phone filter sheet. */
+.filters .segmented {
+  height: 40px;
+  box-sizing: border-box;
+}
+.filters .segment {
+  min-height: 0;
+  align-self: stretch;
 }
 
 .filter-label {
@@ -800,6 +814,9 @@
   }
   .filters .filter-field { min-width: 0; }
   .filterbar > .filter-search-field { flex: 1 1 auto; min-width: 0; }
+  /* The range is one grid cell by default and the three labels plus
+     管理 overflow a half-width column at 390px. Span the sheet. */
+  .filters .filter-range { grid-column: 1 / -1; }
   .ui-drawer--filters {
     align-items: flex-end;
     justify-content: center;
@@ -1243,7 +1260,7 @@
 .tab-panel[hidden] { display: none; }
 
 /* One segmented tab strip everywhere: page tops and the device detail
-   tabs share this exact shape. */
+   tabs share this exact shape, square --r-sm like .segmented. */
 .api-tabs, .device-detail-tabs {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -1252,7 +1269,7 @@
   margin: 0 0 16px;
   background: var(--bg-sunken);
   border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   /* Narrow screens: labels stay on one horizontal line and the strip
      scrolls sideways instead of squeezing tabs into vertical text. */
   max-width: 100%;
@@ -1266,7 +1283,7 @@
   white-space: nowrap;
   min-height: 36px;
   padding: 0 16px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-weight: 600;
 }
 

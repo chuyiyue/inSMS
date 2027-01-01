@@ -461,10 +461,12 @@ dialog.modal::backdrop { background: var(--overlay); }
 .strength[data-score="3"] i:nth-child(-n + 3),
 .strength[data-score="4"] i:nth-child(-n + 4) { background: var(--accent-button); }
 
-/* Segments size to their labels (widths may differ); labels never wrap. */
-.segmented { display: inline-flex; padding: 3px; gap: 3px; background: var(--bg-sunken); border-radius: var(--r-pill); }
+/* Segments size to their labels (widths may differ); labels never wrap.
+   The track and the pressed segment share the input/select radius
+   (--r-sm) instead of a full pill. */
+.segmented { display: inline-flex; padding: 3px; gap: 3px; background: var(--bg-sunken); border-radius: var(--r-sm); align-items: stretch; }
 .segment {
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   flex: 0 0 auto;
   white-space: nowrap;
   min-height: 34px;

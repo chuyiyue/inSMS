@@ -298,6 +298,38 @@ describe("site consistency", () => {
     expect(components).toContain(".segment:hover { background: var(--surface-hover); color: var(--text); }");
   });
 
+  it("squares segmented tracks to the input radius and keeps loose tab pills", () => {
+    // Inbox 全部 / 今天 / 近 7 天, the notify email-mode strip, and the
+    // Google Voice prefix strip all share .segmented. The page-top and
+    // device-detail strips are the same capsule bar under .api-tabs /
+    // .device-detail-tabs. Both layers use --r-sm (inputs and selects),
+    // not a full pill. Loose .tab buttons stay pills.
+    const components = readFileSync("public/css/components.css", "utf8");
+    const pagesCss = readFileSync("public/css/pages.css", "utf8");
+    const segmented = components.match(/\.segmented \{[^}]*\}/)?.[0] ?? "";
+    const segment = components.match(/\.segment \{[^}]*\}/)?.[0] ?? "";
+    expect(segmented).toContain("border-radius: var(--r-sm)");
+    expect(segment).toContain("border-radius: var(--r-sm)");
+    expect(segmented).not.toContain("--r-pill");
+    expect(segment).not.toContain("--r-pill");
+
+    const strip = pagesCss.match(/\.api-tabs, \.device-detail-tabs \{[^}]*\}/)?.[0] ?? "";
+    const stripTab = pagesCss.match(/\.api-tabs \.tab, \.device-detail-tabs \.tab \{[^}]*\}/)?.[0] ?? "";
+    expect(strip).toContain("border-radius: var(--r-sm)");
+    expect(stripTab).toContain("border-radius: var(--r-sm)");
+    expect(strip).not.toContain("--r-pill");
+    expect(stripTab).not.toContain("--r-pill");
+
+    const tab = components.match(/\.tab \{[^}]*\}/)?.[0] ?? "";
+    expect(tab).toContain("border-radius: var(--r-pill)");
+
+    // The inbox range stays on the 40px row with the search box and selects,
+    // including after the form moves into the phone filter sheet.
+    expect(pagesCss).toMatch(/\.filters \.segmented \{[^}]*height:\s*40px/);
+    expect(pagesCss).toMatch(/\.filters \.segment \{[^}]*min-height:\s*0/);
+    expect(pagesCss).toContain(".filters .filter-range { grid-column: 1 / -1; }");
+  });
+
   it("keeps shared colors on tokens and failed loads out of the empty state", () => {
     const css = readFileSync("public/style.css", "utf8");
     // Status banner colors live in the theme tokens: light literals in the
@@ -784,6 +816,36 @@ describe("site consistency", () => {
       expect(nav).not.toContain("<noscript>");
       expect(nav).not.toContain("href=");
     }
+  });
+
+  it("drops the FinTrack page breadcrumb and keeps the older path copy", () => {
+    // 3fd2980 (2026-12-28) added the title breadcrumb. The sidebar groups
+    // went away in aff289f; the crumb and its group field stayed. Both are
+    // gone. Shortcut menu paths and the channel wizard's back button
+    // predate that layout pass and stay.
+    const boot = readFileSync("public/sidebar-boot.js", "utf8");
+    const shell = readFileSync("public/shell.js", "utf8");
+    const css = readFileSync("public/css/shell.css", "utf8");
+    const registry = readFileSync("public/registry.js", "utf8");
+    const i18n = readFileSync("public/i18n.js", "utf8");
+    for (const source of [boot, shell, css, registry, i18n]) {
+      expect(source).not.toContain("breadcrumb");
+      expect(source).not.toContain("topbar-heading");
+      expect(source).not.toContain("nav.group.");
+    }
+    expect(boot).not.toContain("renderBreadcrumb");
+    expect(shell).not.toContain("SMSINBOX_renderBreadcrumb");
+    expect(registry).not.toMatch(/group:\s*"/);
+    expect(i18n).not.toContain('"nav.group.messages"');
+
+    const devices = readFileSync("public/devices.html", "utf8");
+    expect(devices).toContain("信息 › 内容");
+    expect(MESSAGES["zh-CN"]["guide.ios.autoContent"]).toContain("信息 › 内容");
+    expect(MESSAGES.en["guide.ios.autoContent"]).toContain("Message › Content");
+    const notify = readFileSync("public/notify.html", "utf8");
+    expect(notify).toContain('id="notify-back"');
+    expect(notify).toContain('data-i18n="common.back"');
+    expect(MESSAGES["zh-CN"]["common.back"]).toBe("返回");
   });
 
   it("defines every referenced icon symbol in the shared sprite", () => {

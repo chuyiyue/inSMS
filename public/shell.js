@@ -267,8 +267,6 @@ function markActiveNav(path) {
   }
   // System management is not a nav entry; its entry point is the sidebar
   // account button, which carries the current-page state instead.
-  // The swapped-in .main carries no breadcrumb; rebuild it from the registry.
-  globalThis.SMSINBOX_renderBreadcrumb?.(path);
   const account = document.querySelector(".account-btn");
   if (account) {
     const on = path === "/users";
