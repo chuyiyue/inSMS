@@ -342,7 +342,7 @@ dialog.modal::backdrop { background: var(--overlay); }
    The hover rules need the extra specificity to beat the base
    button:hover background. */
 /* The toggle pair is named by the action on the label: 启用 is the
-   quiet (empty) button, 禁用 is the black one (Roye). */
+   quiet (empty) button, 禁用 is the black one. */
 .btn-enable { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .btn-enable:hover { background: var(--surface-hover); }
 .btn-disable { background: var(--accent-button); color: var(--on-accent); border-color: transparent; }
